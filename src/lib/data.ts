@@ -1,6 +1,6 @@
 // Dostęp do bazy dla sklepu i panelu. Tylko po stronie serwera.
 import "server-only";
-import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, sql as dsql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, isNotNull, isNull, notInArray, sql as dsql } from "drizzle-orm";
 import { db, schema } from "@/db";
 import type { FishMap, MapMarker, MapStatuses, Offer, OfferKind, TakenFish } from "./offers";
 import type { Contact, EnquiryItem } from "./enquiry";
@@ -388,6 +388,6 @@ export async function syncOfferPhotos(offerId: string, photos: string[]) {
     if (keep.length) await tx.update(offerPhotos).set({ offerId }).where(inArray(offerPhotos.id, keep));
     await tx
       .delete(offerPhotos)
-      .where(and(eq(offerPhotos.offerId, offerId), keep.length ? dsql`${offerPhotos.id} <> all(${dsql.raw(`array[${keep.join(",")}]::int[]`)})` : undefined));
+      .where(and(eq(offerPhotos.offerId, offerId), keep.length ? notInArray(offerPhotos.id, keep) : undefined));
   });
 }

@@ -2,11 +2,11 @@
 import "server-only";
 
 /** JPEG, PNG albo WebP po pierwszych bajtach; przeglądarka i tak wysyła JPEG ze stopklatki. */
-export function looksLikeImage(b: Buffer) {
-  const jpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff;
-  const png = b.subarray(0, 4).toString("hex") === "89504e47";
-  const webp = b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP";
-  return jpeg || png || webp;
+export function imageMime(b: Buffer): "image/jpeg" | "image/png" | "image/webp" | null {
+  if (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff) return "image/jpeg";
+  if (b.subarray(0, 4).toString("hex") === "89504e47") return "image/png";
+  if (b.subarray(0, 4).toString("latin1") === "RIFF" && b.subarray(8, 12).toString("latin1") === "WEBP") return "image/webp";
+  return null;
 }
 
 export type CleanImage = { mime: string; data: Buffer; width?: number; height?: number };
@@ -30,6 +30,26 @@ export async function normalizeImage(file: File, maxSide = 1600, label = "obraze
     return { mime: "image/jpeg", data, width: info.width, height: info.height };
   } catch (err) {
     console.error(`${label}: sharp nie przetworzył obrazka`, { type: file.type, size: file.size, err });
-    return looksLikeImage(input) ? { mime: file.type || "image/jpeg", data: input } : null;
+    // Typ bierzemy z bajtów pliku, nigdy z tego, co podała przeglądarka: inaczej ktoś mógłby wgrać
+    // „obrazek” z typem text/html, który potem otwierałby się na naszej stronie jako strona ze skryptem.
+    const mime = imageMime(input);
+    return mime ? { mime, data: input } : null;
   }
+}
+
+/**
+ * Odpowiedź z obrazkiem z bazy. Typ ustalamy z bajtów, a nie z zapisanej kolumny `mime`, więc nawet
+ * stary wpis z błędnym typem nigdy nie zostanie podany jako strona HTML. Nagłówek CSP „sandbox”
+ * dodatkowo blokuje skrypty, gdyby ktoś otworzył taki adres bezpośrednio.
+ */
+export function imageResponse(data: Buffer | Uint8Array, cacheControl: string) {
+  const buf = Buffer.from(data);
+  return new Response(new Uint8Array(buf), {
+    headers: {
+      "Content-Type": imageMime(buf) ?? "application/octet-stream",
+      "Cache-Control": cacheControl,
+      "X-Content-Type-Options": "nosniff",
+      "Content-Security-Policy": "default-src 'none'; sandbox",
+    },
+  });
 }
