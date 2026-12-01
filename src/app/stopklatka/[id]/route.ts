@@ -1,3 +1,4 @@
+import { imageResponse } from "@/lib/image";
 import { getPublicScreenshot } from "@/lib/data";
 
 /**
@@ -8,7 +9,5 @@ export async function GET(_req: Request, { params }: { params: Promise<{ id: str
   const id = Number((await params).id);
   const shot = Number.isInteger(id) ? await getPublicScreenshot(id) : undefined;
   if (!shot) return new Response("Nie ma takiej stopklatki", { status: 404 });
-  return new Response(new Uint8Array(shot.data), {
-    headers: { "Content-Type": shot.mime, "Cache-Control": "public, max-age=60", "X-Content-Type-Options": "nosniff" },
-  });
+  return imageResponse(shot.data, "public, max-age=60");
 }
