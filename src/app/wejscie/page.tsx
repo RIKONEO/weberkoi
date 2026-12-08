@@ -10,7 +10,7 @@ export default async function LockPage({ searchParams }: { searchParams: Promise
   const { blad, dalej } = await searchParams;
   if (!SITE_LOCKED) redirect(safeNext(dalej));
   return (
-    <main className="wrap section">
+    <main id="tresc" className="wrap section">
       <form action={enterSite} className="panel login">
         <Image src="/logo-320.jpg" alt="" width={64} height={64} className="login__logo" />
         <h1>WEBER Nishikigoi</h1>

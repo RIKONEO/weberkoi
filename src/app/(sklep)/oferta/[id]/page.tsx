@@ -43,7 +43,11 @@ export default async function OfferPage({ params }: Props) {
           { name: offer.title, path: `/oferta/${offer.id}` },
         ])}
       />
-      <Link href="/katalog" className="back">← Wróć do katalogu</Link>
+      <nav aria-label="Okruszki" className="crumbs small">
+        <Link href="/katalog">Katalog</Link>
+        <span aria-hidden>/</span>
+        <Link href={`/odmiany/${varietySlug(offer.variety)}`}>{offer.variety}</Link>
+      </nav>
       <OfferPicker
         offer={offer}
         taken={taken}
@@ -55,6 +59,19 @@ export default async function OfferPage({ params }: Props) {
               <div className="eyebrow">{offer.featured && <span className="pill pill--hi">Polecamy</span>} {offer.breeder}</div>
               <h1 className="page-title">{offer.title}</h1>
             </div>
+            <div className="offer__price">
+              {offer.price ? (
+                <span><b className="num">{formatPLN(offer.price)}</b> <span className="muted small">za sztukę</span></span>
+              ) : (
+                <b className="price--ask">Cena ustalana indywidualnie</b>
+              )}
+              <span className={`pill num ${available(offer) ? "pill--ok" : "pill--mu"}`}>
+                {available(offer) ? `${available(offer)} z ${offer.count} wolnych` : "wszystkie sprzedane"}
+              </span>
+            </div>
+            {available(offer) > 0 && (
+              <a href="#wybor" className="btn btn--primary offer__jump">Wybierz rybę na filmiku <span aria-hidden>↓</span></a>
+            )}
             <p className="muted">{offer.description}</p>
             <dl className="specs">
               <dt>Odmiana</dt><dd><Link href={`/odmiany/${varietySlug(offer.variety)}`}>{offer.variety}</Link></dd>

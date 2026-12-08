@@ -192,8 +192,10 @@ export function OfferPicker({
   }
 
   return (
-    <div className="offer">
-      <div ref={wrap}>
+    <div className="offer offer--fish">
+      {/* Na telefonie nazwa, cena i dane są nad filmikiem; na komputerze w prawej kolumnie. */}
+      <div className="offer__details stack">{details}</div>
+      <div className="offer__media" id="wybor" ref={wrap}>
         <OfferVideo
           offer={offer}
           controls
@@ -251,8 +253,7 @@ export function OfferPicker({
         )}
         <TakenGallery taken={taken} />
       </div>
-      <div className="stack">
-        {details}
+      <div className="offer__form">
         <OfferEnquiry offer={offer} taken={taken} frameGrab={canGrab} hasMap={hasMap} ref={enquiry} />
       </div>
     </div>
