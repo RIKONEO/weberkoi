@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Logowanie do panelu", robots: { inde
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ blad?: string }> }) {
   const { blad } = await searchParams;
   return (
-    <main className="wrap section">
+    <main id="tresc" className="wrap section">
       <form action={login} className="panel login">
         <Image src="/logo-320.jpg" alt="" width={64} height={64} className="login__logo" />
         <h1>Panel WEBER</h1>

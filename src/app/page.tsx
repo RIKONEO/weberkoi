@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PondHero } from "@/components/PondHero";
+import { MobileCartBar } from "@/components/MobileCartBar";
 import { OfferCard } from "@/components/OfferCard";
 import { ArtCard } from "@/components/ArtCard";
 import { listArtworks, listOffers } from "@/lib/data";
@@ -15,7 +16,7 @@ export default async function Home() {
   const [all, art] = await Promise.all([listOffers(), listArtworks()]);
   const featured = all.filter((o) => o.featured);
   return (
-    <main>
+    <main id="tresc">
       <PondHero />
       {featured.length > 0 && (
         <section className="wrap section">
@@ -54,20 +55,20 @@ export default async function Home() {
         </section>
       )}
       <section className="wrap section">
-        <div className="steps">
-          <div>
+        <ol className="steps" aria-label="Jak kupić koi">
+          <li>
             <h3>Wybierasz na filmiku</h3>
-            <p className="muted">Każda oferta to filmik z całą grupą ryb. Zatrzymaj go, zrób screenshot wybranej ryby i wyślij nam w formularzu przy ofercie.</p>
-          </div>
-          <div>
+            <p className="muted">Każda oferta to filmik z całą grupą ryb. Pod filmikiem stukasz w wolną rybę na mapie i dodajesz ją do koszyka. Możesz zebrać kilka ryb z różnych grup.</p>
+          </li>
+          <li>
             <h3>Potwierdzamy i ustalamy płatność</h3>
             <p className="muted">Odezwiemy się, potwierdzimy rybę i umówimy termin. Zapłacisz gotówką przy odbiorze albo wcześniej przelewem.</p>
-          </div>
-          <div>
+          </li>
+          <li>
             <h3>Odbierasz rybę u nas</h3>
             <p className="muted">Przyjeżdżasz do Zakrzewa w umówionym terminie, a my pakujemy rybę w worek z tlenem. Nie wysyłamy ryb kurierem.</p>
-          </div>
-        </div>
+          </li>
+        </ol>
       </section>
       <section className="wrap section about-koi" aria-labelledby="o-koi">
         <div className="about-koi__text prose">
@@ -91,6 +92,7 @@ export default async function Home() {
           ))}
         </div>
       </section>
+      <MobileCartBar />
     </main>
   );
 }

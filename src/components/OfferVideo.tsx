@@ -48,7 +48,7 @@ export function OfferVideo({
         </div>
       )}
       {/* Przy odtwarzaczu z przyciskami etykieta zasłaniałaby pasek przewijania. */}
-      {!(controls && offer.videoUrl) && <span className="video__tag video__tag--play">▶ Filmik{offer.videoLength ? ` · ${offer.videoLength}` : ""}</span>}
+      {!(controls && offer.videoUrl) && <span className="video__tag video__tag--play"><PlayIcon /> Filmik{offer.videoLength ? ` · ${offer.videoLength}` : ""}</span>}
       <span className="video__tag video__tag--count num">
         {left} z {offer.count} dostępnych
       </span>
@@ -64,6 +64,14 @@ function KoiIcon() {
   return (
     <svg viewBox="0 0 120 60" aria-hidden>
       <path d="M10 30c18-16 52-18 78-6 6-6 14-9 22-8-5 6-7 11-7 14s2 8 7 14c-8 1-16-2-22-8-26 12-60 10-78-6z" />
+    </svg>
+  );
+}
+
+function PlayIcon() {
+  return (
+    <svg viewBox="0 0 12 12" width="10" height="10" aria-hidden="true">
+      <path d="M2.5 1.5v9l8-4.5z" fill="currentColor" />
     </svg>
   );
 }

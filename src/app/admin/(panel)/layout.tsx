@@ -17,7 +17,7 @@ export default async function PanelLayout({ children }: { children: React.ReactN
           <form action={logout}><button className="link-btn small" type="submit">Wyloguj</button></form>
         </div>
       </header>
-      <main className="wrap section admin">{children}</main>
+      <main id="tresc" className="wrap section admin">{children}</main>
     </>
   );
 }

@@ -26,6 +26,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="pl">
       <body>
+        <a href="#tresc" className="skip">Przejdź do treści</a>
         <JsonLd data={storeSchema()} />
         <JsonLd data={websiteSchema()} />
         <CartProvider>
