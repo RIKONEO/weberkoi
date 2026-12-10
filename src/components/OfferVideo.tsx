@@ -4,6 +4,12 @@ import { available } from "@/lib/offers";
 /**
  * Filmik oferty. Dopóki oferta nie ma wgranego filmiku, pokazujemy zaślepkę
  * w barwach odmiany, z tymi samymi informacjami co odtwarzacz.
+ *
+ * Oszczędzamy transfer z Bunny Stream (płacimy za każdy pobrany MB):
+ * - na kafelkach (strona główna, katalog, odmiany) jest tylko miniatura, bez <video>,
+ *   więc samo przeglądanie listy nie pobiera ani kawałka filmiku;
+ * - na stronie oferty filmik nie wczytuje się sam (preload="none"), tylko gdy klient
+ *   naciśnie „odtwórz” albo „Zrób stopklatkę”.
  */
 export function OfferVideo({
   offer,
@@ -20,9 +26,18 @@ export function OfferVideo({
   onError?: () => void;
 }) {
   const left = available(offer);
+  // Kafelek bez przycisków: sama miniatura, filmik zobaczy się dopiero na stronie oferty.
+  const still = !controls;
   return (
     <div className="video" data-variety={offer.variety}>
-      {offer.videoUrl ? (
+      {still && offer.videoUrl && offer.posterUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={offer.posterUrl} alt={`Ryby z filmiku: ${offer.title}`} loading="lazy" decoding="async" />
+      ) : still && offer.videoUrl ? (
+        <div className="video__placeholder" aria-label={`Filmik: ${offer.title}`}>
+          <KoiIcon />
+        </div>
+      ) : offer.videoUrl ? (
         <video
           ref={videoRef}
           src={offer.videoUrl}
@@ -39,7 +54,7 @@ export function OfferVideo({
           // komponent renderuje serwer, a tam nie wolno przekazywać funkcji do <video>.
           onVolumeChange={controls ? keepMuted : undefined}
           playsInline
-          preload="metadata"
+          preload="none"
         />
       ) : (
         <div className="video__placeholder" aria-label={`Filmik: ${offer.title}`}>
