@@ -127,7 +127,7 @@ export function VideoField({
       {uploadEnabled ? (
         <div className="video-upload">
           {videoUrl && !busy && (
-            <video className="video-upload__preview" src={videoUrl} poster={posterUrl || undefined} controls playsInline preload="metadata" />
+            <video className="video-upload__preview" src={videoUrl} poster={posterUrl || undefined} controls playsInline preload="none" />
           )}
 
           {!busy && (

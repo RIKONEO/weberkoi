@@ -96,6 +96,26 @@ export function OfferPicker({
   useEffect(() => {
     if (cors && video.current?.error) setCors(false);
   }, [cors]);
+  // Oszczędzamy transfer z Bunny: filmik zatrzymuje się, gdy klient przewinie go poza ekran
+  // albo przejdzie do innej karty, zamiast grać (i ściągać się) w tle.
+  useEffect(() => {
+    const v = video.current;
+    if (!v) return;
+    const pause = () => {
+      if (!v.paused) v.pause();
+    };
+    const onHidden = () => document.visibilityState === "hidden" && pause();
+    document.addEventListener("visibilitychange", onHidden);
+    const io =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(([e]) => !e.isIntersecting && pause(), { threshold: 0 })
+        : null;
+    io?.observe(v);
+    return () => {
+      document.removeEventListener("visibilitychange", onHidden);
+      io?.disconnect();
+    };
+  }, [cors]);
   const hasMap = Boolean(map && map.markers.length);
   const canGrab = !hasMap && Boolean(offer.videoUrl) && cors && available(offer) > 0;
 

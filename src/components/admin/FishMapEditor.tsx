@@ -247,7 +247,7 @@ export function FishMapEditor({
               muted
               playsInline
               controls
-              preload="auto"
+              preload="metadata"
             />
           </div>
           <p className="picker__hint small">Zatrzymaj filmik w miejscu, gdzie widać wszystkie ryby, albo przesuń suwak.</p>
