@@ -3,7 +3,7 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { SESSION_COOKIE, verifySessionToken } from "@/lib/auth";
 import { deleteFishMap, getFishMap, getFishMapImage, getOffer, saveFishMap } from "@/lib/data";
-import { normalizeImage } from "@/lib/image";
+import { normalizeImage, imageResponse } from "@/lib/image";
 import type { MapMarker } from "@/lib/offers";
 
 type Ctx = { params: Promise<{ id: string }> };
@@ -44,9 +44,7 @@ export async function GET(_req: Request, { params }: Ctx) {
   if (!(await isAdmin())) return new Response("Brak dostępu", { status: 401 });
   const img = await getFishMapImage((await params).id, { includeHidden: true });
   if (!img) return new Response("Nie ma takiej mapy", { status: 404 });
-  return new Response(new Uint8Array(img.data), {
-    headers: { "Content-Type": img.mime, "Cache-Control": "private, max-age=31536000, immutable", "X-Content-Type-Options": "nosniff" },
-  });
+  return imageResponse(img.data, "private, max-age=31536000, immutable");
 }
 
 /** Zapis mapy z panelu: `image` (nowa klatka, opcjonalnie), `markers` (JSON), `setCount` ("1"). */
