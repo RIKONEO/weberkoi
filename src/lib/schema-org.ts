@@ -1,6 +1,6 @@
 // Dane strukturalne schema.org: sklep jako lokalna firma i oferty jako produkty.
 import { CONTACT } from "./contact";
-import { type Offer, available, offerPath } from "./offers";
+import { type Offer, available, offerPath, thumbPath } from "./offers";
 import { SITE_NAME, SITE_URL } from "./site";
 
 const abs = (path: string) => new URL(path, SITE_URL).toString();
@@ -31,7 +31,8 @@ export function storeSchema() {
     currenciesAccepted: "PLN",
     paymentAccepted: "Gotówka, przelew bankowy",
     knowsAbout: ["karpie koi", "nishikigoi", "Kohaku", "Showa", "Taisho Sanke", "Ogon", "Chagoi", "obrazy z koi ze stali"],
-    sameAs: [CONTACT.facebook],
+    legalName: CONTACT.legalName,
+    taxID: CONTACT.nip,
   };
 }
 
@@ -63,7 +64,7 @@ export function offerSchema(o: Offer) {
   const left = available(o);
   const art = o.kind === "obraz";
   const url = abs(offerPath(o));
-  const images = art ? o.photos : o.posterUrl ? [o.posterUrl] : [];
+  const images = art ? o.photos.map(abs) : [abs(thumbPath(o))];
   return {
     "@context": "https://schema.org",
     "@type": "Product",

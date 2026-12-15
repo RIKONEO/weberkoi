@@ -9,6 +9,14 @@ const nextConfig: NextConfig = {
   // Dawna strona „Wysyłka i odbiór”; sklep nie wysyła ryb, tylko zaprasza po odbiór.
   async redirects() {
     return [
+      // Jeden adres sklepu: www.weberkoi.pl przekierowujemy na weberkoi.pl (z całą ścieżką).
+      // Przekierowanie http -> https robi sam Vercel, gdy domena wskazuje na Vercel (rekordy DNS).
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "www.weberkoi.pl" }],
+        destination: "https://weberkoi.pl/:path*",
+        permanent: true,
+      },
       { source: "/wysylka-i-odbior", destination: "/odbior", permanent: true },
       // Dział obrazów nazywał się wcześniej „Koi Light Art”.
       { source: "/koi-light-art", destination: "/koi-art", permanent: true },

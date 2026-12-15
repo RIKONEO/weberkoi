@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ART, formatPLN, offerPath, plural } from "@/lib/offers";
 import { MAX_UPLOAD_BYTES } from "@/lib/enquiry";
 import { CONTACT } from "@/lib/contact";
-import { PICKUP_RULE, PICKUP_TEXT, formatDay, pickupDeadline } from "@/lib/pickup";
+import { PICKUP_RULE, PICKUP_TEXT_GEN, formatDay, pickupDeadline } from "@/lib/pickup";
 import { type CartItem, useBlobUrl, useCart } from "./CartProvider";
 
 /** Zmniejsza stopklatkę mocniej, gdy cały koszyk nie mieści się w jednym wysłaniu. */
@@ -74,6 +74,7 @@ function Item({ item, onRemove, onQty }: { item: CartItem; onRemove: () => void;
 export function CartView() {
   const cart = useCart();
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "", website: "" });
+  const [terms, setTerms] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
   const [sentTo, setSentTo] = useState("");
@@ -89,6 +90,7 @@ export function CartView() {
     setError("");
     const body = new FormData();
     for (const [k, v] of Object.entries(form)) body.set(k, v);
+    if (terms) body.set("regulamin", "1");
     body.set("items", JSON.stringify(cart.items.map((it) => ({ offerId: it.offerId, qty: it.qty, second: it.second, fishNo: it.fishNo }))));
     const shots = await fitShots(cart.items);
     shots.forEach((b, i) => body.append(`shot-${i}`, b, `${cart.items[i].kind === "obraz" ? "obraz" : "ryba"}-${i + 1}.jpg`));
@@ -194,8 +196,15 @@ export function CartView() {
           <input tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
         </label>
         {state === "error" && <p className="notice notice--error" role="alert">{error}</p>}
-        <p className="notice notice--warn small"><b>Odbiór w ciągu {PICKUP_TEXT}.</b> {PICKUP_RULE}</p>
+        <p className="notice notice--warn small"><b>Odbiór w ciągu {PICKUP_TEXT_GEN}.</b> {PICKUP_RULE}</p>
         <p className="muted small">Nie płacisz teraz. Zapłacisz gotówką przy odbiorze albo przelewem, gdy potwierdzimy zgłoszenie.</p>
+        <label className="consent">
+          <input id="enq-terms" type="checkbox" required checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+          <span>
+            Akceptuję <Link href="/regulamin" target="_blank">regulamin</Link>. Zgłoszenie to niewiążąca rezerwacja; umowę zawieramy przy
+            odbiorze. Zobacz też <Link href="/zwroty-i-reklamacje" target="_blank">zwroty i reklamacje</Link>.
+          </span>
+        </label>
         <button type="submit" className="btn btn--primary" disabled={state === "sending"}>
           {state === "sending" ? "Wysyłanie…" : `Wyślij zgłoszenie (${cart.count} ${noun(cart.items, cart.count)})`}
         </button>

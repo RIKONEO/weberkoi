@@ -24,7 +24,9 @@ function href(cur: Search, patch: Search) {
 export default async function Catalog({ searchParams }: { searchParams: Promise<Search> }) {
   const sp = await searchParams;
   const size = SIZE_FILTERS.find((s) => s.id === sp.rozmiar);
-  const [all, varieties] = await Promise.all([listOffers(), listVarieties()]);
+  const [all, allVarieties] = await Promise.all([listOffers(), listVarieties()]);
+  // Tylko odmiany, które mają teraz oferty: filtr bez ryb dawałby pusty wynik.
+  const varieties = allVarieties.filter((v) => v === sp.odmiana || all.some((o) => o.variety === v));
   const list = all.filter(
     (o) =>
       (!sp.odmiana || o.variety === sp.odmiana) &&

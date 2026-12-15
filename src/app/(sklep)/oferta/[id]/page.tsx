@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { OfferPicker } from "@/components/OfferPicker";
 import { getFishMap, getOffer, listMapStatuses, listTakenFish } from "@/lib/data";
-import { available, formatPLN, offerPath, offerSummary, sizeLabel } from "@/lib/offers";
+import { available, formatPLN, groupSize, offerPath, offerSummary, sizeLabel } from "@/lib/offers";
 import { OPEN_GRAPH_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, offerSchema } from "@/lib/schema-org";
@@ -66,7 +66,7 @@ export default async function OfferPage({ params }: Props) {
                 <b className="price--ask">Cena ustalana indywidualnie</b>
               )}
               <span className={`pill num ${available(offer) ? "pill--ok" : "pill--mu"}`}>
-                {available(offer) ? `${available(offer)} z ${offer.count} wolnych` : "wszystkie sprzedane"}
+                {available(offer) ? `${available(offer)} z ${groupSize(offer)} wolnych` : "wszystkie sprzedane"}
               </span>
             </div>
             {available(offer) > 0 && (
@@ -77,7 +77,7 @@ export default async function OfferPage({ params }: Props) {
               <dt>Odmiana</dt><dd><Link href={`/odmiany/${varietySlug(offer.variety)}`}>{offer.variety}</Link></dd>
               <dt>Rozmiar</dt><dd>{sizeLabel(offer)}</dd>
               <dt>Wiek</dt><dd>{offer.age}</dd>
-              <dt>W grupie</dt><dd className="num">{offer.count} ryb, {available(offer)} dostępnych</dd>
+              <dt>W grupie</dt><dd className="num">{groupSize(offer)} ryb, {available(offer)} wolnych</dd>
               <dt>Cena</dt><dd>{offer.price ? <><span className="num">{formatPLN(offer.price)}</span> za sztukę</> : "ustalana indywidualnie"}</dd>
             </dl>
           </>

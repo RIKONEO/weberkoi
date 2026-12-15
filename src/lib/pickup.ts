@@ -3,6 +3,8 @@
 /** Tyle dni klient ma na odbiór ryb od wysłania zgłoszenia. Potem ryby mogą wrócić do sprzedaży. */
 export const PICKUP_DAYS = 14;
 export const PICKUP_TEXT = "2 tygodnie";
+/** To samo w dopełniaczu: „w ciągu 2 tygodni”, „do 2 tygodni”. */
+export const PICKUP_TEXT_GEN = "2 tygodni";
 
 /** Ostatni dzień odbioru dla zgłoszenia z danej chwili. */
 export function pickupDeadline(from: Date = new Date()): Date {

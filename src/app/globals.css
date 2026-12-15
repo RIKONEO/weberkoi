@@ -699,3 +699,16 @@ ol.steps > li::before { content: "0" counter(step); position: absolute; top: 0; 
   .tile:hover .video { transform: none; }
   .cartbar, .nav-cart__n { animation: none; }
 }
+
+/* Kontakt: dane + mapa obok siebie, na telefonie jedno pod drugim. */
+.contact-lead { max-width: 65ch; margin: 0 0 20px; }
+.contact-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 20px; align-items: start; }
+.contact-sep { border: 0; border-top: 1px solid var(--line); margin: 2px 0; width: 100%; }
+.contact-map { display: flex; flex-direction: column; gap: 12px; }
+.contact-map iframe, .contact-map__ph { width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--line); border-radius: var(--radius); background: var(--ink-2); }
+.contact-map__ph { display: grid; place-content: center; justify-items: center; gap: 10px; padding: 16px; text-align: center; background: radial-gradient(ellipse at 30% 30%, #1f3f40, var(--ink-2) 75%); }
+@media (max-width: 800px) { .contact-grid { grid-template-columns: 1fr; } }
+
+/* Zgoda na regulamin w koszyku. */
+.consent { display: flex; gap: 10px; align-items: flex-start; font-size: 14px; color: var(--paper-2); }
+.consent input { width: 20px; height: 20px; margin-top: 1px; flex: none; accent-color: var(--hi); }

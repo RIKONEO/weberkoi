@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ENQUIRY_STATUSES, dashboardData } from "@/lib/data";
-import { available, formatPLN, plural, sizeLabel } from "@/lib/offers";
+import { available, formatPLN, groupSize, plural, sizeLabel } from "@/lib/offers";
 import { StatusPill } from "@/components/admin/StatusPill";
 
 const OWNER = "Marcin";
@@ -25,6 +25,7 @@ export default async function Dashboard() {
   const attention = [
     ...live.filter((o) => !o.videoUrl).map((o) => ({ o, why: "brak filmiku, klienci nie mają z czego zrobić screenshota" })),
     ...live.filter((o) => available(o) === 0).map((o) => ({ o, why: "wszystkie ryby sprzedane, a oferta dalej jest w sklepie" })),
+    ...live.filter((o) => o.stock && o.groupSold > 0).map((o) => ({ o, why: "są „sprzedane z grupy” bez numeru, których nie widać na mapie ryb: wpisz ich numery" })),
   ];
 
   return (
@@ -129,9 +130,9 @@ export default async function Dashboard() {
                     <Link href={`/admin/oferty/${o.id}`}><b>{o.title}</b></Link> {o.featured && <span className="pill pill--hi">Wyróżniona</span>}
                     <div className="small muted">{sizeLabel(o)} · {o.price ? formatPLN(o.price) : "zapytaj o cenę"}</div>
                   </div>
-                  <div className="stock" title={`${left} z ${o.count} ryb dostępnych`}>
-                    <span className="stock__track"><span className="stock__fill" style={{ width: `${(left / o.count) * 100}%` }} /></span>
-                    <span className="small num">{left}/{o.count}</span>
+                  <div className="stock" title={`${left} z ${groupSize(o)} ryb dostępnych`}>
+                    <span className="stock__track"><span className="stock__fill" style={{ width: `${(left / Math.max(1, groupSize(o))) * 100}%` }} /></span>
+                    <span className="small num">{left}/{groupSize(o)}</span>
                   </div>
                 </li>
               );
