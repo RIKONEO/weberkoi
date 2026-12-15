@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { type FishMap as FishMapData, type MapMarker, type MapStatuses, type Offer, available, formatPLN, plural } from "@/lib/offers";
 import { MAX_ITEMS } from "@/lib/enquiry";
-import { PICKUP_TEXT } from "@/lib/pickup";
+import { PICKUP_TEXT_GEN } from "@/lib/pickup";
 import { useCart } from "./cart/CartProvider";
 
 type PinState = "wolna" | "zarezerwowana" | "sprzedana" | "koszyk";
@@ -179,7 +179,7 @@ export function FishMap({ offer, map, statuses }: { offer: Offer; map: FishMapDa
             <span className="small muted">
               {" · "}
               {chosen.length} {plural(chosen.length, "ryba", "ryby", "ryb")}
-              {total ? `, razem ${formatPLN(total)}` : ", cena do ustalenia"}. Płacisz przy odbiorze, odbiór do {PICKUP_TEXT} od zgłoszenia.
+              {total ? `, razem ${formatPLN(total)}` : ", cena do ustalenia"}. Płacisz przy odbiorze, odbiór do {PICKUP_TEXT_GEN} od zgłoszenia.
             </span>
           </div>
           <div className="row">

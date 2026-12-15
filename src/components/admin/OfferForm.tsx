@@ -45,7 +45,7 @@ export function OfferForm({ offer, varieties }: { offer?: Offer; varieties: stri
           <label className="field">Numery sprzedanych ryb<input id="sold" name="sold" defaultValue={offer?.sold.join(", ")} placeholder="np. 3, 8, 14" /></label>
           <label className="field">Sprzedane z grupy (bez numeru)<input id="groupSold" name="groupSold" inputMode="numeric" defaultValue={offer?.groupSold ?? 0} /></label>
         </div>
-        <p className="muted small">Po sprzedaży ryby wpisz tu jej numer albo zwiększ liczbę sprzedanych z grupy. Gdy wszystkie są sprzedane, klienci nie mogą wysłać zgłoszenia.</p>
+        <p className="muted small">Po sprzedaży ryby wpisz tu jej numer albo zwiększ liczbę sprzedanych z grupy. Gdy wszystkie są sprzedane, klienci nie mogą wysłać zgłoszenia. Jeśli oferta ma mapę ryb, wpisuj tylko numery z mapy: sklep liczy wolne ryby z mapy, a „sprzedanych z grupy” na niej nie widać.</p>
       </fieldset>
       <label className="opt"><input type="checkbox" id="published" name="published" defaultChecked={offer?.published ?? true} /><span>Widoczna w sklepie</span></label>
       <label className="opt"><input type="checkbox" id="featured" name="featured" defaultChecked={offer?.featured ?? false} /><span>Wyróżniona<small>Pokazujemy ją na górze strony głównej i katalogu z etykietą „Polecamy”.</small></span></label>

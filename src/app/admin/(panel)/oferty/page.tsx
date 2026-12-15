@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { listOffers } from "@/lib/data";
-import { available, formatPLN, sizeLabel } from "@/lib/offers";
+import { available, formatPLN, groupSize, sizeLabel } from "@/lib/offers";
 import { setOfferFlagAction } from "../../actions";
 
 export const metadata: Metadata = { title: "Oferty" };
@@ -38,7 +38,7 @@ export default async function OffersPage() {
                 </div>
               </div>
               <div className="small muted">
-                {sizeLabel(o)} · <span className="num">{available(o)} / {o.count}</span> dostępnych · {o.price ? formatPLN(o.price) : "zapytaj o cenę"} · {o.videoUrl ? "filmik jest" : "brak filmiku"}
+                {sizeLabel(o)} · <span className="num">{available(o)} / {groupSize(o)}</span> dostępnych · {o.price ? formatPLN(o.price) : "zapytaj o cenę"} · {o.videoUrl ? "filmik jest" : "brak filmiku"}
               </div>
               <div className="row">
                 <Link href={`/admin/oferty/${o.id}`} className="btn btn--sm">Edytuj</Link>

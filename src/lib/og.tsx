@@ -4,6 +4,7 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
+import { fetchPoster } from "./poster";
 
 export const OG_SIZE = { width: 1200, height: 630 };
 
@@ -32,20 +33,10 @@ const dataUrl = (buf: Buffer, mime: string) => `data:${mime};base64,${buf.toStri
 
 /** Miniatura filmiku z Bunny jako data URL. Gdy się nie uda (blokada, timeout), rysujemy obrazek bez zdjęcia. */
 export async function fetchPhoto(url: string | undefined): Promise<string | undefined> {
-  if (!url) return undefined;
-  try {
-    const site = process.env.VERCEL_PROJECT_PRODUCTION_URL;
-    const res = await fetch(url, {
-      headers: site ? { Referer: `https://${site}/` } : {},
-      signal: AbortSignal.timeout(4000),
-      cache: "no-store",
-    });
-    const type = res.headers.get("content-type") ?? "";
-    if (!res.ok || !/image\/(jpeg|png)/.test(type)) return undefined;
-    return dataUrl(Buffer.from(await res.arrayBuffer()), type.split(";")[0]);
-  } catch {
-    return undefined;
-  }
+  // Ten sam sposób co miniatury w sklepie: z nagłówkiem Referer weberkoi.pl, gdy Bunny ogranicza domeny.
+  const img = await fetchPoster(url);
+  if (!img || !/image\/(jpeg|png)/.test(img.type)) return undefined;
+  return dataUrl(img.data, img.type);
 }
 
 const C = { ink: "#0b1416", ink2: "#122023", paper: "#efe6d2", paper2: "#b8b4a6", hi: "#c8302c", line: "#26393c" };

@@ -16,7 +16,7 @@ export default function PrivacyPage() {
 
       <h2>Kto przetwarza Twoje dane</h2>
       <p>
-        Administratorem danych jest {CONTACT.owner}, {CONTACT.street}, {CONTACT.city}. Kontakt w sprawie danych: {email} albo{" "}
+        Administratorem danych jest {CONTACT.legalName}, {CONTACT.street}, {CONTACT.city}, NIP {CONTACT.nip} (sklep {CONTACT.brand}). Kontakt w sprawie danych: {email} albo{" "}
         <a href={CONTACT.phoneHref}>{CONTACT.phone}</a>.
       </p>
 
@@ -60,10 +60,28 @@ export default function PrivacyPage() {
         Wystarczy napisać na {email}. Możesz też złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych (ul. Stawki 2, 00-193 Warszawa).
       </p>
 
-      <h2>Pliki cookies</h2>
+      <h2>Ochrona przed spamem</h2>
       <p>
-        Strona nie używa cookies reklamowych ani statystyk. Jedyne cookie służy do logowania sprzedawcy do panelu. Przeglądarka pobiera
-        filmiki z serwera Bunny.net, który jak każdy serwer widzi adres IP urządzenia.
+        Żeby boty nie zasypywały nas fałszywymi zgłoszeniami, liczymy próby wysłania zgłoszenia i logowania z jednego adresu. Zapisujemy przy tym
+        tylko skrót (hash) adresu IP, z którego nie da się odczytać samego adresu, i kasujemy go po godzinie (art. 6 ust. 1 lit. f RODO,
+        bezpieczeństwo strony).
+      </p>
+
+      <h2>Pliki cookies, koszyk i statystyki</h2>
+      <p>
+        Strona nie używa cookies reklamowych ani śledzących. Zapisujemy w przeglądarce tylko to, co jest potrzebne do jej działania:
+      </p>
+      <ul>
+        <li>koszyk ze stopklatkami wybranych ryb (pamięć przeglądarki IndexedDB, nie wysyłamy go nigdzie, dopóki nie wyślesz zgłoszenia),</li>
+        <li>cookie hasła, gdy strona jest jeszcze zamknięta dla odwiedzających, i cookie logowania sprzedawcy do panelu.</li>
+      </ul>
+      <p>
+        Liczymy odwiedziny narzędziem Vercel Web Analytics, które nie używa cookies i nie zapisuje danych na Twoim urządzeniu: widzimy tylko
+        zbiorcze liczby, np. ile osób otworzyło stronę, bez danych, po których można rozpoznać konkretną osobę.
+      </p>
+      <p>
+        Przeglądarka pobiera filmiki z serwera Bunny.net, który jak każdy serwer widzi adres IP urządzenia. Mapa Google na stronie Kontakt
+        wczytuje się dopiero po kliknięciu „Pokaż mapę”; od tej chwili Google może zapisać swoje cookies według własnej polityki prywatności.
       </p>
     </div>
   );

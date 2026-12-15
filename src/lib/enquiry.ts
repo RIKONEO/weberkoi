@@ -135,5 +135,6 @@ export async function parseBasket(
 
   const contact = parseContact(f);
   if (!contact.ok) return contact;
+  if (f.get("regulamin") !== "1") return { ok: false, error: "Zaznacz akceptację regulaminu przy przycisku „Wyślij zgłoszenie”." };
   return { ok: true, value: { contact: contact.value, items } };
 }

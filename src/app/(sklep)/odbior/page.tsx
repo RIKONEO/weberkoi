@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { CONTACT } from "@/lib/contact";
+import { CONTACT, DIRECTIONS_URL } from "@/lib/contact";
 import { PICKUP_TEXT } from "@/lib/pickup";
 
 export const metadata: Metadata = {
@@ -24,6 +24,12 @@ export default function PickupPage() {
         <dt>Telefon</dt>
         <dd>
           <a href={CONTACT.phoneHref}>{CONTACT.phone}</a> ({CONTACT.person})
+        </dd>
+        <dt>Godziny</dt>
+        <dd>{CONTACT.hours}</dd>
+        <dt>Dojazd</dt>
+        <dd>
+          <a href={DIRECTIONS_URL} target="_blank" rel="noreferrer">Wyznacz trasę w Mapach Google ↗</a>
         </dd>
       </dl>
       <p className="notice notice--warn">

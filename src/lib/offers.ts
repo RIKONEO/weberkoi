@@ -37,6 +37,11 @@ export type Offer = {
   /** Obrazy: adresy zdjęć, pierwsze = główne. */
   photos: string[];
   addedAt: string;
+  /**
+   * Stan ryb z mapy pod filmikiem (tylko oferty z mapą). Wtedy mapa jest jedynym źródłem prawdy:
+   * `total` = ryby na mapie, `free` = ryby bez rezerwacji i sprzedaży, dokładnie te zielone na mapie.
+   */
+  stock?: { total: number; free: number };
 };
 
 /** Nazwa działu z obrazami z metalu i jego adres; zmiana nazwy działu = zmiana tutaj. */
@@ -45,6 +50,16 @@ export const ART = { name: "Koi Art", short: "Koi Art", tagline: "Obrazy ze stal
 /** Adres strony oferty w sklepie: ryby pod /oferta, obrazy w dziale Koi Art. */
 export function offerPath(o: Pick<Offer, "id" | "kind">): string {
   return o.kind === "obraz" ? `${ART.path}/${o.id}` : `/oferta/${o.id}`;
+}
+
+/**
+ * Adres miniatury oferty (kafelki i poster odtwarzacza): poster z Bunny pobrany przez nasz serwer,
+ * a gdy go nie ma, klatka z mapy ryb albo rysunek koi. `?v=` zmienia się razem z posterem.
+ */
+export function thumbPath(o: Pick<Offer, "id" | "posterUrl" | "videoUrl">): string {
+  let h = 5381;
+  for (const c of `${o.posterUrl ?? ""}|${o.videoUrl ?? ""}`) h = ((h * 33) ^ c.charCodeAt(0)) >>> 0;
+  return `/miniatura/${o.id}?v=${h.toString(36)}`;
 }
 
 /** Krótki opis obrazu do podglądu linku. */
@@ -80,8 +95,23 @@ export const SIZE_FILTERS = [
   { id: "od-35", label: "powyżej 35 cm", test: (o: Offer) => o.sizeCm[1] > 35 },
 ] as const;
 
+/**
+ * Ile ryb można jeszcze wybrać. Przy ofercie z mapą liczymy z mapy (ta sama liczba co zielone
+ * znaczniki), bez mapy z liczby ryb na filmiku minus sprzedane.
+ */
 export function available(o: Offer): number {
+  if (o.stock) return o.stock.free;
   return Math.max(0, o.count - o.sold.length - o.groupSold);
+}
+
+/** Ile ryb jest w grupie: przy ofercie z mapą tyle, ile znaczników na mapie. */
+export function groupSize(o: Offer): number {
+  return o.stock ? o.stock.total : o.count;
+}
+
+/** Stan ryb z mapy: wolne = znaczniki bez rezerwacji i bez sprzedaży. */
+export function mapStock(markers: MapMarker[], statuses: MapStatuses): { total: number; free: number } {
+  return { total: markers.length, free: markers.filter((m) => !statuses[m.n]).length };
 }
 
 export function sizeLabel(o: Offer): string {
@@ -94,7 +124,7 @@ export function formatPLN(n: number): string {
 
 /** Krótki opis oferty do podglądu linku: opis od sprzedawcy albo same konkrety. */
 export function offerSummary(o: Offer): string {
-  const facts = [o.variety, sizeLabel(o), o.age, o.price ? `${formatPLN(o.price)} za sztukę` : "cena do ustalenia", `${available(o)} z ${o.count} dostępnych`]
+  const facts = [o.variety, sizeLabel(o), o.age, o.price ? `${formatPLN(o.price)} za sztukę` : "cena do ustalenia", `${available(o)} z ${groupSize(o)} dostępnych`]
     .filter(Boolean)
     .join(" · ");
   return o.description ? `${o.description.trim().replace(/[.!?\s]*$/, ".")} ${facts}.` : `${facts}. Każda ryba na filmiku, odbiór osobisty w Zakrzewie.`;

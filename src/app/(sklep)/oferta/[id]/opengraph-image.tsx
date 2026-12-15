@@ -1,5 +1,5 @@
 import { getOffer } from "@/lib/data";
-import { available, formatPLN, sizeLabel } from "@/lib/offers";
+import { available, formatPLN, groupSize, sizeLabel } from "@/lib/offers";
 import { OG_SIZE, fetchPhoto, renderOg } from "@/lib/og";
 
 export const alt = "Oferta koi w sklepie WEBER Nishikigoi";
@@ -16,7 +16,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
   return renderOg({
     eyebrow: offer.variety,
     title: offer.title,
-    lines: [[sizeLabel(offer), offer.age].filter(Boolean).join(" · "), left > 0 ? `${left} z ${offer.count} dostępnych` : "Wszystkie sprzedane"],
+    lines: [[sizeLabel(offer), offer.age].filter(Boolean).join(" · "), left > 0 ? `${left} z ${groupSize(offer)} dostępnych` : "Wszystkie sprzedane"],
     price: offer.price ? `${formatPLN(offer.price)} / szt.` : "Zapytaj o cenę",
     photo: await fetchPhoto(offer.posterUrl),
   });
