@@ -15,7 +15,6 @@ import {
   getOffer,
   listVarieties,
   moveVariety,
-  offerHasOrders,
   renameVariety,
   saveOffer,
   deleteEnquiry,
@@ -114,7 +113,6 @@ export async function saveOfferAction(form: FormData) {
 export async function deleteOfferAction(form: FormData) {
   await requireAdmin();
   const id = String(form.get("id") ?? "");
-  if (await offerHasOrders(id)) redirect(withError(`/admin/oferty/${id}`, "Ta oferta ma dawne zamówienia ze sklepu, więc nie można jej usunąć. Ukryj ją zamiast tego."));
   await deleteOffer(id);
   refreshShop();
   redirect("/admin/oferty");
