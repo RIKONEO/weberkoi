@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { CONTACT, DIRECTIONS_URL } from "@/lib/contact";
 import { PICKUP_TEXT } from "@/lib/pickup";
 
-export const metadata: Metadata = {
-  title: "Odbiór osobisty koi w Zakrzewie",
-  description: "Koi odbierasz osobiście w Zakrzewie (77-424, ul. Za torami 1). Umawiamy termin, pakujemy rybę w worek z tlenem na drogę.",
-  alternates: { canonical: "/odbior" },
-};
+export const metadata: Metadata = pageMetadata(
+  "Odbiór osobisty koi w Zakrzewie",
+  "Koi odbierasz osobiście w Zakrzewie (77-424, ul. Za torami 1). Umawiamy termin, pakujemy rybę w worek z tlenem na drogę.",
+  "/odbior",
+);
 
 export default function PickupPage() {
   return (
@@ -34,7 +35,8 @@ export default function PickupPage() {
       </dl>
       <p className="notice notice--warn">
         <b>Na odbiór masz {PICKUP_TEXT} od wysłania zgłoszenia.</b> Tyle trzymamy dla Ciebie zarezerwowane ryby. Jeśli w tym czasie ich
-        nie odbierzesz, wracają do sprzedaży. Potrzebujesz więcej czasu? Zadzwoń, na pewno się dogadamy.
+        nie odbierzesz, wracają do sprzedaży. Przy rybach z przedsprzedaży (z datą „odbiór od” w ofercie) liczymy {PICKUP_TEXT} od tej
+        daty. Potrzebujesz więcej czasu? Zadzwoń, na pewno się dogadamy.
       </p>
       <p>
         Termin odbioru ustalimy z Tobą po zgłoszeniu albo telefonicznie. Rybę pakujemy na miejscu w worek z tlenem, więc spokojnie

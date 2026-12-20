@@ -17,6 +17,7 @@ function toOffer(r: OfferRow): Offer {
     title: r.title,
     breeder: r.breeder,
     age: r.age,
+    readyFrom: r.readyFrom ?? null,
     sizeCm: [r.sizeMin, r.sizeMax],
     count: r.count,
     sold: [...r.sold].sort((a, b) => a - b),
@@ -91,7 +92,7 @@ export async function listVarieties(): Promise<string[]> {
 
 /**
  * Zapisuje zgłoszenie z koszyka: po jednym wierszu na rybę, wszystkie ze wspólnym kluczem `basket`
- * i danymi klienta. Zwraca id wierszy w kolejności ryb.
+ * i danymi klienta. Zwraca id wierszy w kolejności ryb i klucz koszyka (adres strony potwierdzenia).
  */
 export async function createEnquiries(contact: Contact, items: { item: EnquiryItem; screenshots: { mime: string; data: Buffer }[] }[]) {
   const basket = randomUUID();
@@ -105,8 +106,41 @@ export async function createEnquiries(contact: Contact, items: { item: EnquiryIt
       if (screenshots.length) await tx.insert(enquiryScreenshots).values(screenshots.map((s) => ({ enquiryId: row.id, ...s })));
       ids.push(row.id);
     }
-    return ids;
+    return { ids, basket };
   });
+}
+
+/**
+ * Zgłoszenie klienta do strony potwierdzenia /zgloszenie/<klucz>. Klucz to losowy UUID koszyka,
+ * znany tylko klientowi (adres strony po wysłaniu i link w mailu), więc obcy go nie zgadną.
+ */
+export async function getBasket(basket: string) {
+  const rows = await db
+    .select({
+      e: enquiries,
+      offer: { id: offers.id, kind: offers.kind, title: offers.title, price: offers.price, readyFrom: offers.readyFrom },
+    })
+    .from(enquiries)
+    .leftJoin(offers, eq(offers.id, enquiries.offerId))
+    .where(eq(enquiries.basket, basket))
+    .orderBy(asc(enquiries.id));
+  if (!rows.length) return undefined;
+  const shots = await db
+    .select({ id: enquiryScreenshots.id, enquiryId: enquiryScreenshots.enquiryId })
+    .from(enquiryScreenshots)
+    .where(inArray(enquiryScreenshots.enquiryId, rows.map((r) => r.e.id)))
+    .orderBy(asc(enquiryScreenshots.id));
+  return rows.map((r) => ({ ...r, screenshots: shots.filter((x) => x.enquiryId === r.e.id).map((x) => x.id) }));
+}
+
+/** Stopklatka ze zgłoszenia, tylko gdy należy do koszyka o tym kluczu (strona potwierdzenia). */
+export async function getBasketScreenshot(basket: string, id: number) {
+  const [r] = await db
+    .select({ mime: enquiryScreenshots.mime, data: enquiryScreenshots.data })
+    .from(enquiryScreenshots)
+    .innerJoin(enquiries, eq(enquiries.id, enquiryScreenshots.enquiryId))
+    .where(and(eq(enquiryScreenshots.id, id), eq(enquiries.basket, basket)));
+  return r;
 }
 
 /** Wiersz i wszystkie ryby wysłane razem z nim (stare zgłoszenia nie mają koszyka, więc tylko on sam). */
@@ -149,7 +183,7 @@ export type EnquiryStatus = keyof typeof ENQUIRY_STATUSES;
 
 export async function listEnquiries(status?: EnquiryStatus) {
   const rows = await db
-    .select({ e: enquiries, offerTitle: offers.title, price: offers.price })
+    .select({ e: enquiries, offerTitle: offers.title, price: offers.price, readyFrom: offers.readyFrom })
     .from(enquiries)
     .leftJoin(offers, eq(offers.id, enquiries.offerId))
     .where(status ? eq(enquiries.status, status) : undefined)

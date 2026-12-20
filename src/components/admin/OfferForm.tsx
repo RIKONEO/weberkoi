@@ -37,6 +37,10 @@ export function OfferForm({ offer, varieties }: { offer?: Offer; varieties: stri
         <label className="field">Hodowca<input id="breeder" name="breeder" defaultValue={offer?.breeder} placeholder="Hodowla Sakai, Japonia" /></label>
         <label className="field">Wiek<input id="age" name="age" defaultValue={offer?.age} placeholder="Tosai (2024)" /></label>
       </div>
+      <label className="field">Gotowe do odbioru od (przedsprzedaż, opcjonalnie)
+        <input id="readyFrom" name="readyFrom" type="date" defaultValue={offer?.readyFrom ?? ""} />
+        <span className="muted small">Np. ryby na wiosnę: wpisz dzień, od którego można je odebrać. Klienci rezerwują od razu, a 2 tygodnie na odbiór liczą się od tego dnia. Puste = ryby gotowe od razu. Hodowca i wiek pokazują się w sklepie tylko, gdy je wpiszesz.</span>
+      </label>
       <label className="field">Opis<textarea id="description" name="description" rows={3} defaultValue={offer?.description} /></label>
       <VideoField videoUrl={offer?.videoUrl} posterUrl={offer?.posterUrl} videoLength={offer?.videoLength} uploadEnabled={bunnyConfigured()} />
       <fieldset>

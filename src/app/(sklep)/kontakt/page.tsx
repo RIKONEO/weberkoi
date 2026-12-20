@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { ContactMap } from "@/components/ContactMap";
 import { CONTACT, DIRECTIONS_URL, MAP_URL } from "@/lib/contact";
 
-export const metadata: Metadata = {
-  title: "Kontakt: sklep z koi w Zakrzewie",
-  description: "Zadzwoń, napisz SMS-a albo maila. WEBER Nishikigoi, ul. Za torami 1, 77-424 Zakrzewo, tel. 887 398 896. Mapa i dojazd.",
-  alternates: { canonical: "/kontakt" },
-};
+export const metadata: Metadata = pageMetadata(
+  "Kontakt: sklep z koi w Zakrzewie",
+  "Zadzwoń, napisz SMS-a albo maila. WEBER Nishikigoi, ul. Za torami 1, 77-424 Zakrzewo, tel. 887 398 896. Mapa i dojazd.",
+  "/kontakt",
+);
 
 export default function ContactPage() {
   const address = `${CONTACT.street}, ${CONTACT.city}`;
@@ -33,6 +34,14 @@ export default function ContactPage() {
             <dd>{address}</dd>
             <dt>Odbiór i wizyty</dt>
             <dd>{CONTACT.hours}</dd>
+            {CONTACT.facebook && (
+              <>
+                <dt>Facebook</dt>
+                <dd>
+                  <a href={CONTACT.facebook} target="_blank" rel="noreferrer">{CONTACT.brand}</a>
+                </dd>
+              </>
+            )}
           </dl>
           <div className="row">
             <a href={CONTACT.phoneHref} className="btn btn--primary">Zadzwoń</a>

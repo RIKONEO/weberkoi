@@ -1,14 +1,15 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { CONTACT, SELLER } from "@/lib/contact";
 import { PICKUP_DAYS } from "@/lib/pickup";
 import { ART } from "@/lib/offers";
 
-export const metadata: Metadata = {
-  title: "Regulamin",
-  alternates: { canonical: "/regulamin" },
-  description: "Zasady rezerwacji i zakupu karpi koi oraz obrazów Koi Art w sklepie WEBER Nishikigoi: zgłoszenie, odbiór osobisty, płatność, odstąpienie, reklamacje.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Regulamin",
+  "Zasady rezerwacji i zakupu karpi koi oraz obrazów Koi Art w sklepie WEBER Nishikigoi: zgłoszenie, odbiór osobisty, płatność, odstąpienie, reklamacje.",
+  "/regulamin",
+);
 
 /** Data, od której obowiązuje ta wersja regulaminu. Przy zmianie treści zmień też datę. */
 const SINCE = "13 grudnia 2026 r.";
@@ -44,9 +45,10 @@ export default function TermsPage() {
       <h2>3. Zgłoszenie i rezerwacja</h2>
       <ol>
         <li>Zgłoszenie z koszyka to prośba o rezerwację wybranych ryb lub obrazów. Nie jest zamówieniem ani umową sprzedaży i do niczego Cię nie zobowiązuje.</li>
-        <li>W zgłoszeniu podajesz imię i numer telefonu, a jeśli chcesz, także e-mail i wiadomość. Przed wysłaniem akceptujesz ten regulamin.</li>
+        <li>W zgłoszeniu podajesz imię, nazwisko i numer telefonu, a jeśli chcesz, także e-mail i wiadomość. Przed wysłaniem akceptujesz ten regulamin.</li>
         <li>Po zgłoszeniu Sprzedawca dzwoni albo pisze, potwierdza dostępność, cenę i termin odbioru. Jeśli ryba została w międzyczasie sprzedana, poinformuje Cię o tym.</li>
         <li>Rezerwacja trwa {PICKUP_DAYS} dni od wysłania zgłoszenia. Jeśli w tym czasie nie odbierzesz ryb ani nie umówisz innego terminu, rezerwacja wygasa i ryby wracają do sprzedaży.</li>
+        <li>Przedsprzedaż: jeśli przy ofercie jest data „odbiór od” (np. ryby dostępne na wiosnę), rezerwujesz od razu, a {PICKUP_DAYS} dni na odbiór liczymy od tej daty, a nie od wysłania zgłoszenia.</li>
         <li>Rezerwację możesz bezpłatnie odwołać w każdej chwili, telefonicznie albo e-mailem.</li>
       </ol>
 

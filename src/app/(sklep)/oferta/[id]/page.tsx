@@ -8,6 +8,7 @@ import { OPEN_GRAPH_BASE } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { breadcrumbSchema, offerSchema } from "@/lib/schema-org";
 import { varietySlug } from "@/lib/varieties";
+import { formatDay, isPresale, presaleRule, readyDate } from "@/lib/pickup";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -72,11 +73,14 @@ export default async function OfferPage({ params }: Props) {
             {available(offer) > 0 && (
               <a href="#wybor" className="btn btn--primary offer__jump">Wybierz rybę na filmiku <span aria-hidden>↓</span></a>
             )}
-            <p className="muted">{offer.description}</p>
+            {offer.description && <p className="muted">{offer.description}</p>}
+            {isPresale(offer.readyFrom) && <p className="notice notice--warn small">{presaleRule(offer.readyFrom)}</p>}
             <dl className="specs">
               <dt>Odmiana</dt><dd><Link href={`/odmiany/${varietySlug(offer.variety)}`}>{offer.variety}</Link></dd>
               <dt>Rozmiar</dt><dd>{sizeLabel(offer)}</dd>
-              <dt>Wiek</dt><dd>{offer.age}</dd>
+              {offer.age && <><dt>Wiek</dt><dd>{offer.age}</dd></>}
+              {offer.breeder && <><dt>Hodowca</dt><dd>{offer.breeder}</dd></>}
+              {isPresale(offer.readyFrom) && <><dt>Odbiór od</dt><dd className="num">{formatDay(readyDate(offer.readyFrom))}</dd></>}
               <dt>W grupie</dt><dd className="num">{groupSize(offer)} ryb, {available(offer)} wolnych</dd>
               <dt>Cena</dt><dd>{offer.price ? <><span className="num">{formatPLN(offer.price)}</span> za sztukę</> : "ustalana indywidualnie"}</dd>
             </dl>

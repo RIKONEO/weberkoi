@@ -20,7 +20,7 @@ export function OfferCard({ offer }: { offer: Offer }) {
         )}
       </div>
       <div className="muted small">
-        {sizeLabel(offer)} · {offer.age} · {offer.breeder}
+        {[sizeLabel(offer), offer.age, offer.breeder].filter(Boolean).join(" · ")}
       </div>
     </Link>
   );

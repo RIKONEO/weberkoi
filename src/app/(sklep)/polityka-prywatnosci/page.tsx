@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import { CONTACT } from "@/lib/contact";
 
-export const metadata: Metadata = {
-  title: "Polityka prywatności",
-  alternates: { canonical: "/polityka-prywatnosci" },
-  description: "Jakie dane zbieramy w zgłoszeniu „Chcę tę rybę”, po co, jak długo je trzymamy i jakie masz prawa (RODO).",
-};
+export const metadata: Metadata = pageMetadata(
+  "Polityka prywatności",
+  "Jakie dane zbieramy w zgłoszeniu „Chcę tę rybę”, po co, jak długo je trzymamy i jakie masz prawa (RODO).",
+  "/polityka-prywatnosci",
+);
 
 export default function PrivacyPage() {
   const email = <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>;
@@ -22,7 +23,7 @@ export default function PrivacyPage() {
 
       <h2>Jakie dane zbieramy</h2>
       <p>
-        W zgłoszeniu podajesz imię i telefon, opcjonalnie e-mail i wiadomość, oraz stopklatkę lub screenshot z naszego filmiku z zaznaczoną
+        W zgłoszeniu podajesz imię, nazwisko i telefon, opcjonalnie e-mail i wiadomość, oraz stopklatkę lub screenshot z naszego filmiku z zaznaczoną
         rybą. Zapisujemy też datę zgłoszenia. Nie prosimy o adres ani dane do płatności.
       </p>
 
@@ -38,6 +39,12 @@ export default function PrivacyPage() {
         Stopklatka z Twojego zgłoszenia może pojawić się pod filmikiem oferty jako ryba „zarezerwowana” albo „sprzedana”, żeby inni klienci
         widzieli, które ryby są już zajęte. Pokazujemy sam obrazek, bez imienia i danych kontaktowych. Jeśli nie chcesz, żeby się pokazywał,
         napisz do nas, a usuniemy go.
+      </p>
+
+      <p>
+        Po wysłaniu zgłoszenia dostajesz stronę potwierdzenia z numerem, wybranymi rybami i Twoimi danymi kontaktowymi. Jej adres zawiera
+        długi, losowy klucz, którego nie da się zgadnąć, a strona nie trafia do wyszukiwarek. Nie udostępniaj tego linku osobom, które nie
+        powinny widzieć Twojego zgłoszenia.
       </p>
 
       <h2>Jak długo</h2>
@@ -73,6 +80,7 @@ export default function PrivacyPage() {
       </p>
       <ul>
         <li>koszyk ze stopklatkami wybranych ryb (pamięć przeglądarki IndexedDB, nie wysyłamy go nigdzie, dopóki nie wyślesz zgłoszenia),</li>
+        <li>numer i adres strony potwierdzenia Twojego ostatniego zgłoszenia (localStorage), żeby z koszyka dało się do niego wrócić,</li>
         <li>cookie hasła, gdy strona jest jeszcze zamknięta dla odwiedzających, i cookie logowania sprzedawcy do panelu.</li>
       </ul>
       <p>

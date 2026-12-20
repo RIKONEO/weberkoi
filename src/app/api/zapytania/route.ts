@@ -1,7 +1,7 @@
 import { after, NextResponse } from "next/server";
 import { createEnquiries, getFishMap, getOffer, listMapStatuses, pgCode } from "@/lib/data";
 import { normalizeImage } from "@/lib/image";
-import { type EnquiryItem, checkMapFish, parseBasket } from "@/lib/enquiry";
+import { type EnquiryItem, checkMapFish, confirmationPath, parseBasket } from "@/lib/enquiry";
 import { CONTACT } from "@/lib/contact";
 import { confirmEnquiry, notifyNewEnquiry } from "@/lib/notify";
 import { LIMITS, clientKey, isLimited, recordHit } from "@/lib/rate-limit";
@@ -51,8 +51,9 @@ export async function POST(req: Request) {
 
     const { contact } = parsed.value;
     let ids: number[];
+    let basket: string;
     try {
-      ids = await createEnquiries(contact, items);
+      ({ ids, basket } = await createEnquiries(contact, items));
     } catch (err) {
       // Ktoś zarezerwował tę samą rybę z mapy dosłownie w tej samej chwili.
       if (pgCode(err) === "23505") {
@@ -66,13 +67,15 @@ export async function POST(req: Request) {
     const mailItems = parsed.value.items.map((it, i) => ({ id: ids[i], offer: it.offer, qty: it.qty, second: it.second, fishNo: it.fishNo ?? null, screenshots: items[i].screenshots }));
     after(async () => {
       // Dwa maile niezależnie: błąd jednego nie blokuje drugiego.
-      const results = await Promise.allSettled([notifyNewEnquiry(contact, mailItems), confirmEnquiry(contact, mailItems)]);
+      const results = await Promise.allSettled([notifyNewEnquiry(contact, mailItems), confirmEnquiry(contact, mailItems, confirmationPath(basket))]);
       const what = ["e-mail do sklepu", "e-mail do klienta"];
       results.forEach((r, i) => {
         if (r.status === "rejected") console.error(`zgłoszenie: ${what[i]} nie wysłany`, { ids, err: r.reason });
       });
     });
-    return NextResponse.json({ ok: true });
+    // Numer zgłoszenia = id pierwszej ryby (ten sam widzi Marcin w panelu); klucz koszyka = adres
+    // strony potwierdzenia, na którą przeglądarka przechodzi po wysłaniu.
+    return NextResponse.json({ ok: true, no: ids[0], url: confirmationPath(basket) });
   } catch (err) {
     // Trafia do logów Vercela (Logs, ścieżka /api/zapytania).
     console.error("zgłoszenie: błąd zapisu", err);

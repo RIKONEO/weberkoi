@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { type FishMap as FishMapData, type MapMarker, type MapStatuses, type Offer, available, formatPLN, plural } from "@/lib/offers";
 import { MAX_ITEMS } from "@/lib/enquiry";
-import { PICKUP_TEXT_GEN } from "@/lib/pickup";
+import { PICKUP_TEXT_GEN, formatDay, isPresale, readyDate } from "@/lib/pickup";
 import { useCart } from "./cart/CartProvider";
 
 type PinState = "wolna" | "zarezerwowana" | "sprzedana" | "koszyk";
@@ -59,8 +59,8 @@ async function markedShot(blob: Blob, m: MapMarker): Promise<Blob> {
 }
 
 /**
- * Wspólna mapa ryb pod filmikiem: jedna klatka z ponumerowanymi rybami. Zielone są wolne, żółte
- * zarezerwowane, szare sprzedane. Klient stuka w wolną rybę i dodaje ją do koszyka, a na filmiku
+ * Wspólna mapa ryb pod filmikiem: jedna klatka z ponumerowanymi rybami. Zielone są wolne, niebieskie
+ * w koszyku klienta, żółte zarezerwowane, szare sprzedane. Klient stuka w wolną rybę i dodaje ją do koszyka, a na filmiku
  * może podejrzeć, jak pływa.
  */
 export function FishMap({ offer, map, statuses }: { offer: Offer; map: FishMapData; statuses: MapStatuses }) {
@@ -108,7 +108,7 @@ export function FishMap({ offer, map, statuses }: { offer: Offer; map: FishMapDa
       for (const n of chosen) {
         const m = map.markers.find((x) => x.n === n)!;
         const shot = await markedShot(frame, m);
-        if (!(await cart.add({ offerId: offer.id, title: offer.title, price: offer.price, qty: 1, second: "", fishNo: n, shot }))) break;
+        if (!(await cart.add({ offerId: offer.id, title: offer.title, price: offer.price, readyFrom: offer.readyFrom, qty: 1, second: "", fishNo: n, shot }))) break;
         done.push(n);
       }
       if (done.length < chosen.length) setError(`Koszyk jest pełny (najwyżej ${MAX_ITEMS} ryb w jednym zgłoszeniu).`);
@@ -140,7 +140,8 @@ export function FishMap({ offer, map, statuses }: { offer: Offer; map: FishMapDa
         </button>
       </div>
       <p className="muted small">
-        Stuknij w <b className="fishmap__c--wolna">zielone</b> ryby, które Ci się podobają (możesz kilka naraz), i dodaj je do koszyka. Na filmiku wyżej zobaczysz, jak pływają.
+        Stuknij w <b className="fishmap__c--wolna">zielone</b> ryby, które Ci się podobają (możesz kilka naraz), i dodaj je do koszyka.
+        Niebieskie masz już w swoim koszyku, żółte ktoś zarezerwował, szare są sprzedane. Na filmiku wyżej zobaczysz, jak pływają.
       </p>
       <div className={zoom ? "fishmap__scroll fishmap__scroll--zoom" : "fishmap__scroll"}>
         <div className="fishmap__stage" style={{ aspectRatio: `${map.width} / ${map.height}` }}>
@@ -167,7 +168,7 @@ export function FishMap({ offer, map, statuses }: { offer: Offer; map: FishMapDa
 
       <ul className="fishmap__legend small" aria-label="Legenda">
         <li><i className="fishmap__dot fishmap__dot--wolna" />Wolne: {counts.wolna}</li>
-        {counts.koszyk > 0 && <li><i className="fishmap__dot fishmap__dot--koszyk" />W koszyku: {counts.koszyk}</li>}
+        <li><i className="fishmap__dot fishmap__dot--koszyk" />W Twoim koszyku: {counts.koszyk}</li>
         <li><i className="fishmap__dot fishmap__dot--zarezerwowana" />Zarezerwowane: {counts.zarezerwowana}</li>
         <li><i className="fishmap__dot fishmap__dot--sprzedana" />Sprzedane: {counts.sprzedana}</li>
       </ul>
@@ -179,7 +180,8 @@ export function FishMap({ offer, map, statuses }: { offer: Offer; map: FishMapDa
             <span className="small muted">
               {" · "}
               {chosen.length} {plural(chosen.length, "ryba", "ryby", "ryb")}
-              {total ? `, razem ${formatPLN(total)}` : ", cena do ustalenia"}. Płacisz przy odbiorze, odbiór do {PICKUP_TEXT_GEN} od zgłoszenia.
+              {total ? `, razem ${formatPLN(total)}` : ", cena do ustalenia"}. Płacisz przy odbiorze,{" "}
+              {isPresale(offer.readyFrom) ? `odbiór od ${formatDay(readyDate(offer.readyFrom))} (przedsprzedaż).` : `odbiór do ${PICKUP_TEXT_GEN} od zgłoszenia.`}
             </span>
           </div>
           <div className="row">

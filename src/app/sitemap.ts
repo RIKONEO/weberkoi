@@ -14,9 +14,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: url("/"), lastModified: newest || undefined, changeFrequency: "daily", priority: 1 },
     { url: url("/katalog"), lastModified: newest || undefined, changeFrequency: "daily", priority: 0.9 },
-    ...varieties
-      .filter((v) => withOffers.has(v))
-      .map((v) => ({ url: url(`/odmiany/${varietySlug(v)}`), changeFrequency: "weekly" as const, priority: 0.7 })),
+    // Wszystkie odmiany z panelu: każda ma swoją stronę z opisem (poradnik linkuje do każdej),
+    // a te z rybami na sprzedaż są ważniejsze.
+    ...varieties.map((v) => ({
+      url: url(`/odmiany/${varietySlug(v)}`),
+      changeFrequency: "weekly" as const,
+      priority: withOffers.has(v) ? 0.7 : 0.5,
+    })),
     ...offers.map((o) => ({ url: url(`/oferta/${o.id}`), lastModified: o.addedAt, changeFrequency: "weekly" as const, priority: 0.8 })),
     { url: url(ART.path), changeFrequency: "weekly", priority: 0.8 },
     ...art.map((o) => ({ url: url(offerPath(o)), lastModified: o.addedAt, changeFrequency: "weekly" as const, priority: 0.7 })),

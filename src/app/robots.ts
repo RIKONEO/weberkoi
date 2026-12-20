@@ -7,7 +7,7 @@ export default function robots(): MetadataRoute.Robots {
   // Strona zablokowana hasłem też nie ma trafiać do wyszukiwarek.
   const production = !SITE_LOCKED && (process.env.VERCEL_ENV ? process.env.VERCEL_ENV === "production" : true);
   return {
-    rules: production ? { userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/stopklatka/"] } : { userAgent: "*", disallow: "/" },
+    rules: production ? { userAgent: "*", allow: "/", disallow: ["/admin", "/api/", "/stopklatka/", "/zgloszenie/", "/koszyk"] } : { userAgent: "*", disallow: "/" },
     sitemap: new URL("/sitemap.xml", SITE_URL).toString(),
   };
 }

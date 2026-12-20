@@ -46,6 +46,9 @@ export function parseOfferForm(f: FormData, varieties: string[], existingId?: st
   if (!Number.isInteger(groupSold) || groupSold < 0) return { ok: false, error: "Liczba sprzedanych z grupy musi być liczbą całkowitą." };
   if (sold.length + groupSold > count) return { ok: false, error: "Sprzedanych ryb jest więcej niż ryb w grupie." };
 
+  const readyFrom = get("readyFrom") || null;
+  if (readyFrom && !/^\d{4}-\d{2}-\d{2}$/.test(readyFrom)) return { ok: false, error: "Datę „Gotowe do odbioru od” wybierz z kalendarza albo zostaw pustą." };
+
   const url = (k: string) => {
     const v = get(k);
     return v ? v : null;
@@ -63,6 +66,7 @@ export function parseOfferForm(f: FormData, varieties: string[], existingId?: st
       title,
       breeder: get("breeder"),
       age: get("age"),
+      readyFrom,
       sizeMin,
       sizeMax,
       count,
@@ -130,6 +134,7 @@ export function parseArtworkForm(f: FormData, existingId?: string): { ok: true; 
       title: title.slice(0, 120),
       breeder: "",
       age: "",
+      readyFrom: null,
       sizeMin: 0,
       sizeMax: 0,
       // Sztuk do sprzedania; sprzedane ze zgłoszeń („Sprzedana” w panelu) zwiększają groupSold.

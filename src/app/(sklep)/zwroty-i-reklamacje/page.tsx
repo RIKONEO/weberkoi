@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { CONTACT } from "@/lib/contact";
 
-export const metadata: Metadata = {
-  title: "Zwroty, reklamacje i zdrowie ryb",
-  alternates: { canonical: "/zwroty-i-reklamacje" },
-  description: "Jak zgłosić reklamację ryby koi lub obrazu, kiedy możesz zwrócić zakup, jak przewieźć rybę i przeprowadzić kwarantannę przed wpuszczeniem do stawu.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Zwroty, reklamacje i zdrowie ryb",
+  "Jak zgłosić reklamację ryby koi lub obrazu, kiedy możesz zwrócić zakup, jak przewieźć rybę i przeprowadzić kwarantannę przed wpuszczeniem do stawu.",
+  "/zwroty-i-reklamacje",
+);
 
 export default function ReturnsPage() {
   const email = <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>;

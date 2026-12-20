@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ENQUIRY_STATUSES, FISH_STATES, type EnquiryStatus, listRequests } from "@/lib/data";
+import { ENQUIRY_STATUSES, FISH_STATES, type EnquiryRow, type EnquiryStatus, listRequests } from "@/lib/data";
 import { formatPLN, plural } from "@/lib/offers";
 import { deleteEnquiryAction, setEnquiryFishAction, setEnquiryStatusAction } from "../../actions";
 import { StatusPill } from "@/components/admin/StatusPill";
 import { Flash } from "@/components/admin/Flash";
-import { formatDay, pickupDeadline } from "@/lib/pickup";
+import { formatDay, isPresale, pickupDeadline, readyDate } from "@/lib/pickup";
 
 export const metadata: Metadata = { title: "Zgłoszenia" };
 
@@ -35,6 +35,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
               <li key={key} id={`z${e.id}`} className="panel">
                 <div className="admin-offer__head">
                   <div className="small contact">
+                    <span className="muted num">nr {e.id}</span>
                     <b>{e.name}</b>
                     {e.phone && <a href={`tel:${e.phone.replace(/[^\d+]/g, "")}`}>{e.phone}</a>}
                     {e.email && <a href={`mailto:${e.email}`}>{e.email}</a>}
@@ -42,7 +43,7 @@ export default async function EnquiriesPage({ searchParams }: { searchParams: Pr
                   </div>
                   <StatusPill status={e.status} />
                 </div>
-                <PickupLine created={e.createdAt} open={items.some((it) => it.e.fish === "zarezerwowana")} />
+                <PickupLine created={e.createdAt} items={items} />
                 {items.length > 1 && (
                   <div className="small">
                     <b>{fish} {plural(fish, "ryba", "ryby", "ryb")} w jednym zgłoszeniu</b>
@@ -120,13 +121,23 @@ function FishPill({ fish }: { fish: string }) {
   return <span className={`pill pill--${FISH_TONE[fish] ?? "mu"}`}>{FISH_LABELS[fish] ?? fish}</span>;
 }
 
-/** Termin odbioru (2 tygodnie od zgłoszenia); po terminie czerwone ostrzeżenie, póki ryby są zarezerwowane. */
-function PickupLine({ created, open }: { created: Date; open: boolean }) {
-  const by = pickupDeadline(created);
-  const late = open && by.getTime() < Date.now();
+/**
+ * Termin odbioru (2 tygodnie od zgłoszenia, a w przedsprzedaży od dnia „Gotowe do odbioru od”);
+ * po terminie czerwone ostrzeżenie, póki ryby są zarezerwowane.
+ */
+function PickupLine({ created, items }: { created: Date; items: EnquiryRow[] }) {
+  const reserved = items.filter((it) => it.e.fish === "zarezerwowana");
+  const list = reserved.length ? reserved : items;
+  const deadlines = list.map((it) => pickupDeadline(created, it.readyFrom));
+  const by = new Date(Math.min(...deadlines.map((d) => d.getTime())));
+  const last = new Date(Math.max(...deadlines.map((d) => d.getTime())));
+  const presale = list.map((it) => it.readyFrom).filter((r): r is string => isPresale(r, created));
+  const late = reserved.length > 0 && by.getTime() < Date.now();
   return (
     <div className={late ? "notice notice--error small" : "small muted"}>
       Odbiór do <b>{formatDay(by)}</b>
+      {last.getTime() !== by.getTime() && <> (ryby z przedsprzedaży do <b>{formatDay(last)}</b>)</>}
+      {presale.length > 0 && last.getTime() === by.getTime() && <> · przedsprzedaż, ryby gotowe od {formatDay(readyDate(presale[0]))}</>}
       {late && ". Termin minął: zadzwoń do klienta albo ustaw rybom „Wolna”, żeby wróciły do sprzedaży."}
     </div>
   );

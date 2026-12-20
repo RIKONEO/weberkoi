@@ -16,6 +16,12 @@ export const CONTACT = {
   city: "77-424 Zakrzewo",
   /** Odbiór i wizyty: bez stałych godzin, termin umawiamy telefonicznie. */
   hours: "po wcześniejszym umówieniu telefonicznym",
+  /**
+   * Strona sklepu na Facebooku. Pusty = linku nie ma nigdzie (stopka, Kontakt, dane dla Google).
+   * Po założeniu nowej Strony wklej tu jej adres, np. "https://www.facebook.com/weberkoi".
+   * Starej Strony (profile.php?id=61574920259547) nie wpisywać: jest zgłoszona do usunięcia.
+   */
+  facebook: "",
 };
 
 /** Sprzedawca w jednym zdaniu, np. do regulaminu i stopki. */

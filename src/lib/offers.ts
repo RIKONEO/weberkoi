@@ -14,6 +14,8 @@ export type Offer = {
   title: string;
   breeder: string;
   age: string;
+  /** Przedsprzedaż: dzień (RRRR-MM-DD), od którego ryby są gotowe do odbioru; null = od razu. */
+  readyFrom: string | null;
   /** Zakres długości ryb w grupie, w cm. */
   sizeCm: [number, number];
   /** Liczba ryb na filmiku, numerowanych od 1. */

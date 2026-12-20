@@ -1,16 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { OfferCard } from "@/components/OfferCard";
 import { listOffers, listVarieties } from "@/lib/data";
 import { SIZE_FILTERS, plural } from "@/lib/offers";
 import { varietySlug } from "@/lib/varieties";
 
-export const metadata: Metadata = {
-  title: "Karpie koi na sprzedaż: katalog ryb koi",
-  description: "Karpie koi na sprzedaż: Kohaku, Showa, Sanke, Ogon, Chagoi i inne. Każda ryba na filmiku, cena za sztukę, odbiór osobisty w Zakrzewie.",
-  // Filtry w adresie (?odmiana=…) to ta sama strona; Google ma liczyć ją raz.
-  alternates: { canonical: "/katalog" },
-};
+export const metadata: Metadata = pageMetadata(
+  "Karpie koi na sprzedaż: katalog ryb koi",
+  "Karpie koi na sprzedaż: Kohaku, Showa, Sanke, Ogon, Chagoi i inne. Każda ryba na filmiku, cena za sztukę, odbiór osobisty w Zakrzewie.",
+  "/katalog",
+);
 export const dynamic = "force-dynamic";
 
 type Search = { odmiana?: string; rozmiar?: string; cena?: string };

@@ -4,7 +4,7 @@ import { useImperativeHandle, useRef, useState } from "react";
 import Link from "next/link";
 import { type Offer, type TakenFish, available, formatPLN, plural } from "@/lib/offers";
 import { MAX_ITEMS } from "@/lib/enquiry";
-import { PICKUP_RULE } from "@/lib/pickup";
+import { PICKUP_RULE, isPresale, presaleRule } from "@/lib/pickup";
 import { FishMarker } from "./FishMarker";
 import { TakenThumbs } from "./TakenFish";
 import { useBlobUrl, useCart } from "./cart/CartProvider";
@@ -130,7 +130,7 @@ export function OfferEnquiry({
       setError(`Z tego filmiku możesz dodać jeszcze ${room} ${plural(room, "rybę", "ryby", "ryb")}.`);
       return;
     }
-    if (!(await cart.add({ offerId: offer.id, title: offer.title, price: offer.price, qty, second: second.trim().slice(0, 10), shot }))) {
+    if (!(await cart.add({ offerId: offer.id, title: offer.title, price: offer.price, readyFrom: offer.readyFrom, qty, second: second.trim().slice(0, 10), shot }))) {
       setError(FULL);
       return;
     }
@@ -159,7 +159,7 @@ export function OfferEnquiry({
       {!shot && canPick && hasMap && (
         <ol className="howto small">
           <li>Pod filmikiem jest mapa ryb z numerami. Stuknij w <b>zieloną</b> (wolną) rybę i dodaj ją do koszyka.</li>
-          <li>Żółte ktoś już zarezerwował, szare są sprzedane. Na filmiku zobaczysz, jak wybrana ryba pływa.</li>
+          <li>Niebieskie masz już w swoim koszyku, żółte ktoś już zarezerwował, szare są sprzedane. Na filmiku zobaczysz, jak wybrana ryba pływa.</li>
           <li>Wybierz tak kolejne ryby, też z innych filmików, i wyślij jedno zgłoszenie z koszyka. Resztę ustalimy z Tobą sami.</li>
         </ol>
       )}
@@ -228,7 +228,11 @@ export function OfferEnquiry({
       )}
       {!shot && error && <p className="notice notice--error" role="alert">{error}</p>}
 
-      <p className="small muted">{PICKUP_RULE}</p>
+      {isPresale(offer.readyFrom) ? (
+        <p className="notice notice--warn small">{presaleRule(offer.readyFrom)}</p>
+      ) : (
+        <p className="small muted">{PICKUP_RULE}</p>
+      )}
 
       {mine.length > 0 && !added && (
         <p className="small muted">
