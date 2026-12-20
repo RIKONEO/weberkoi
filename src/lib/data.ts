@@ -6,7 +6,7 @@ import { mapStock, type FishMap, type MapMarker, type MapStatuses, type Offer, t
 import type { Contact, EnquiryItem } from "./enquiry";
 import { randomUUID } from "node:crypto";
 
-const { offers, orderItems, enquiries, enquiryScreenshots, varieties, fishMaps, offerPhotos } = schema;
+const { offers, orders, orderItems, enquiries, enquiryScreenshots, varieties, fishMaps, offerPhotos } = schema;
 type OfferRow = typeof offers.$inferSelect;
 
 function toOffer(r: OfferRow): Offer {
@@ -318,13 +318,21 @@ export async function setOfferFlag(id: string, flag: "featured" | "published", o
 }
 
 /** Dawne zamówienia ze sklepu wskazują na ofertę, więc takiej oferty nie da się usunąć z bazy. */
-export async function offerHasOrders(id: string) {
-  const [r] = await db.select({ n: dsql<number>`count(*)::int` }).from(orderItems).where(eq(orderItems.offerId, id));
-  return (r?.n ?? 0) > 0;
-}
-
+/**
+ * Usuwa ofertę razem ze zgłoszeniami. Dawne zamówienia z czasów koszyka ze Stripe (tabele orders
+ * i order_items) nie są nigdzie widoczne w panelu, więc nie mogą blokować usunięcia: kasujemy
+ * pozycje z tą ofertą, a zamówienia, w których nic już nie zostało, też.
+ */
 export async function deleteOffer(id: string) {
   await db.transaction(async (tx) => {
+    const old = await tx.delete(orderItems).where(eq(orderItems.offerId, id)).returning({ orderId: orderItems.orderId });
+    const orderIds = [...new Set(old.map((r) => r.orderId))];
+    if (orderIds.length) {
+      await tx.delete(orders).where(and(
+        inArray(orders.id, orderIds),
+        dsql`not exists (select 1 from ${orderItems} where ${orderItems.orderId} = ${orders.id})`,
+      ));
+    }
     await tx.delete(enquiries).where(eq(enquiries.offerId, id));
     await tx.delete(offers).where(eq(offers.id, id));
   });

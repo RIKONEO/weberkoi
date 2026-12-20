@@ -2,7 +2,7 @@
 // żeby konkurencja jej nie oglądała. Panel admina działa jak dotąd.
 //
 // ŻEBY OTWORZYĆ STRONĘ DLA WSZYSTKICH: zmień `true` na `false` poniżej i wypchnij na main.
-export const SITE_LOCKED = true;
+export const SITE_LOCKED = false;
 
 export const SITE_SCOPE = "site:";
 export const LOCK_PAGE = "/wejscie";
