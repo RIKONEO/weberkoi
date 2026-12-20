@@ -3,7 +3,7 @@
 // Bez RESEND_API_KEY nic nie wysyłamy; zgłoszenie i tak jest w panelu /admin/zapytania.
 // Błąd wysyłki nigdy nie psuje zgłoszenia klienta: wołający łapie go i zapisuje w logach Vercela.
 import "server-only";
-import { PICKUP_TEXT, formatDay, pickupDeadline } from "./pickup";
+import { pickupSentence, pickupSummary } from "./pickup";
 import type { Contact } from "./enquiry";
 import { formatPLN, offerPath, plural, type Offer } from "./offers";
 import { CONTACT } from "./contact";
@@ -96,10 +96,10 @@ export async function notifyNewEnquiry(e: Contact, items: NotifyItem[]) {
 
   const telHref = `tel:${e.phone.replace(/[^\d+]/g, "")}`;
   const contact: [string, string][] = [
-    ["Imię", esc(e.name)],
+    ["Imię i nazwisko", esc(e.name)],
     ...(e.phone ? [["Telefon", `<a href="${telHref}" style="color:${C.hi};text-decoration:none">${esc(e.phone)}</a>`] as [string, string]] : []),
     ...(e.email ? [["E-mail", `<a href="mailto:${esc(e.email)}" style="color:${C.hi};text-decoration:none">${esc(e.email)}</a>`] as [string, string]] : []),
-    ["Odbiór do", esc(formatDay(pickupDeadline()))],
+    ["Odbiór", esc(pickupSentence(pickupSummary(new Date(), items.map((it) => it.offer.readyFrom))))],
     ...(items.length > 1 || total ? [["Razem", esc(`${fish} ${ryb(fish)}, ${totalText}`)] as [string, string]] : []),
   ];
 
@@ -124,7 +124,7 @@ export async function notifyNewEnquiry(e: Contact, items: NotifyItem[]) {
   const text = [
     `Nowe zgłoszenie: ${title}`,
     "",
-    `Imię: ${e.name}`,
+    `Imię i nazwisko: ${e.name}`,
     e.phone ? `Telefon: ${e.phone}` : null,
     e.email ? `E-mail: ${e.email}` : null,
     `Razem: ${fish} ${ryb(fish)}, ${totalText}`,
@@ -140,7 +140,7 @@ export async function notifyNewEnquiry(e: Contact, items: NotifyItem[]) {
   await send({
     from: sender(),
     to,
-    subject: `Nowe zgłoszenie: ${items.length > 1 ? `${fish} ${ryb(fish)}` : items[0].offer.title} – ${e.name}`,
+    subject: `Nowe zgłoszenie nr ${ids[0]}: ${items.length > 1 ? `${fish} ${ryb(fish)}` : items[0].offer.title} – ${e.name}`,
     html,
     text,
     ...(e.email ? { reply_to: e.email } : {}),
@@ -152,7 +152,7 @@ export async function notifyNewEnquiry(e: Contact, items: NotifyItem[]) {
  * Potwierdzenie dla klienta, że zgłoszenie dotarło. Wysyłamy tylko z własnej domeny (EMAIL_FROM),
  * bo testowy nadawca Resend nie dostarcza do obcych skrzynek.
  */
-export async function confirmEnquiry(e: Contact, items: NotifyItem[]) {
+export async function confirmEnquiry(e: Contact, items: NotifyItem[], confirmation?: string) {
   if (!e.email) return;
   if (!canEmailCustomers()) {
     console.warn("zgłoszenie: potwierdzenie dla klienta pominięte, ustaw EMAIL_FROM z własnej domeny w Resend");
@@ -165,7 +165,7 @@ export async function confirmEnquiry(e: Contact, items: NotifyItem[]) {
   const steps = [
     ["Oddzwonimy albo odpiszemy", `${CONTACT.person} potwierdzi z Tobą ${anyFish ? "rybę" : "obraz"}, cenę i termin odbioru.`],
     ["Płatność", "Przelewem albo gotówką przy odbiorze. Na stronie niczego nie płacisz."],
-    ["Odbiór osobisty", `Najpóźniej ${formatDay(pickupDeadline())} (${PICKUP_TEXT} od zgłoszenia), ${CONTACT.street}, ${CONTACT.city}. ${anyFish ? "Rybę pakujemy na miejscu. " : ""}Po tym terminie rezerwacja wygasa.`],
+    ["Odbiór osobisty", `${pickupSentence(pickupSummary(new Date(), items.map((it) => it.offer.readyFrom)))} ${CONTACT.street}, ${CONTACT.city}. ${anyFish ? "Rybę pakujemy na miejscu. " : ""}Po tym terminie rezerwacja wygasa.`],
   ];
   const stepsHtml = `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">${steps
     .map(
@@ -176,7 +176,7 @@ export async function confirmEnquiry(e: Contact, items: NotifyItem[]) {
     .join("")}</table>`;
 
   const body = [
-    p(`Cześć ${esc(first)}, dziękujemy! Twoje zgłoszenie dotarło do nas.${!anyFish ? " Odłożyliśmy dla Ciebie wybrane rzeczy." : fish > 1 ? " Ryby zaznaczyliśmy pod filmikiem jako zarezerwowane, żeby nikt inny ich nie zgłosił." : " Rybę zaznaczyliśmy pod filmikiem jako zarezerwowaną, żeby nikt inny jej nie zgłosił."}`),
+    p(`Cześć ${esc(first)}, dziękujemy! Twoje zgłoszenie <b>nr ${items[0].id}</b> dotarło do nas.${!anyFish ? " Odłożyliśmy dla Ciebie wybrane rzeczy." : fish > 1 ? " Ryby zaznaczyliśmy pod filmikiem jako zarezerwowane, żeby nikt inny ich nie zgłosił." : " Rybę zaznaczyliśmy pod filmikiem jako zarezerwowaną, żeby nikt inny jej nie zgłosił."}`),
     eyebrow(items.length > 1 ? `Twoje ${ryb(2)} (${fish})` : isArt(items[0]) ? "Twój obraz" : "Twoja ryba"),
     fishList(items, cids),
     items.length > 1 ? p(`Razem: <b>${esc(totalText)}</b>`, "margin-top:4px") : "",
@@ -184,7 +184,7 @@ export async function confirmEnquiry(e: Contact, items: NotifyItem[]) {
     stepsHtml,
     e.message ? eyebrow("Twoja wiadomość") + quote(e.message) : "",
     p(`Chcesz coś zmienić albo dopytać? Odpowiedz na tego maila albo zadzwoń: <a href="${CONTACT.phoneHref}" style="color:${C.hi};font-weight:700;text-decoration:none">${esc(CONTACT.phone)}</a>.`, "margin-top:22px"),
-    button(abs("/katalog"), "Zobacz inne koi"),
+    confirmation ? button(abs(confirmation), "Zobacz potwierdzenie na stronie") : button(abs("/katalog"), "Zobacz inne koi"),
   ].join("");
 
   const html = layout({
@@ -196,7 +196,8 @@ export async function confirmEnquiry(e: Contact, items: NotifyItem[]) {
   });
 
   const text = [
-    `Cześć ${first}, dziękujemy! Twoje zgłoszenie dotarło do ${SITE_NAME}.`,
+    `Cześć ${first}, dziękujemy! Twoje zgłoszenie nr ${items[0].id} dotarło do ${SITE_NAME}.`,
+    ...(confirmation ? [`Potwierdzenie na stronie: ${abs(confirmation)}`] : []),
     "",
     ...items.map((it, i) => `${i + 1}. ${it.offer.title} (${itemLine(it)})`),
     ...(items.length > 1 ? [`Razem: ${totalText}`] : []),
@@ -210,7 +211,7 @@ export async function confirmEnquiry(e: Contact, items: NotifyItem[]) {
   await send({
     from: sender(),
     to: [e.email],
-    subject: `Dostaliśmy Twoje zgłoszenie: ${title}`,
+    subject: `Dostaliśmy Twoje zgłoszenie nr ${items[0].id}: ${title}`,
     html,
     text,
     reply_to: CONTACT.email,

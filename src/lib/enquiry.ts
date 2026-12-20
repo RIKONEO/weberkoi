@@ -15,6 +15,10 @@ export const MAX_SCREENSHOT_BYTES = 4 * 1024 * 1024;
  */
 export const MAX_UPLOAD_BYTES = 3.8 * 1024 * 1024;
 
+/** Adres strony potwierdzenia zgłoszenia (klucz = losowy UUID koszyka). */
+export const confirmationPath = (basket: string) => `/zgloszenie/${basket}`;
+export const BASKET_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 type Result<T> = { ok: true; value: T } | { ok: false; error: string };
@@ -70,7 +74,7 @@ export function parseContact(f: FormData): Result<Contact> {
   const name = str(f.get("name"), 80);
   const email = str(f.get("email"), 120);
   const phone = str(f.get("phone"), 30);
-  if (!name) return { ok: false, error: "Podaj imię." };
+  if (!name) return { ok: false, error: "Podaj imię i nazwisko." };
   if (!phone) return { ok: false, error: "Podaj numer telefonu: zadzwonimy, żeby potwierdzić rezerwację i umówić odbiór." };
   if (phone.replace(/\D/g, "").length < 9) return { ok: false, error: "Podaj pełny numer telefonu (9 cyfr)." };
   if (email && !EMAIL.test(email)) return { ok: false, error: "Podaj poprawny adres e-mail." };
@@ -135,5 +139,6 @@ export async function parseBasket(
 
   const contact = parseContact(f);
   if (!contact.ok) return contact;
+  if (f.get("regulamin") !== "1") return { ok: false, error: "Zaznacz akceptację regulaminu przy przycisku „Wyślij zgłoszenie”." };
   return { ok: true, value: { contact: contact.value, items } };
 }

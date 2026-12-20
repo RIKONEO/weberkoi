@@ -1,15 +1,16 @@
 import type { Metadata } from "next";
+import { pageMetadata } from "@/lib/site";
 import Link from "next/link";
 import { ArtCard } from "@/components/ArtCard";
 import { listArtworks } from "@/lib/data";
 import { ART } from "@/lib/offers";
 import { CONTACT } from "@/lib/contact";
 
-export const metadata: Metadata = {
-  title: `${ART.name}: obrazy ze stali z motywem koi, cięte laserem`,
-  description: "Obrazy z karpiami koi wycinane laserem w stali, każdy wzór w wybranym wymiarze do 2 × 2 m. WEBER Nishikigoi, odbiór osobisty w Zakrzewie.",
-  alternates: { canonical: ART.path },
-};
+export const metadata: Metadata = pageMetadata(
+  `${ART.name}: obrazy ze stali z motywem koi, cięte laserem`,
+  "Obrazy z karpiami koi wycinane laserem w stali, każdy wzór w wybranym wymiarze do 2 × 2 m. WEBER Nishikigoi, odbiór osobisty w Zakrzewie.",
+  ART.path,
+);
 export const dynamic = "force-dynamic";
 
 export default async function ArtPage() {

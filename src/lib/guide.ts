@@ -24,11 +24,11 @@ export const FAQ: Faq[] = [
   },
   {
     q: "Jak długo rezerwujecie wybraną rybę?",
-    a: `Rezerwacja trwa ${PICKUP_TEXT} od wysłania zgłoszenia. Jeśli potrzebujesz więcej czasu na odbiór, zadzwoń, na pewno się dogadamy.`,
+    a: `Rezerwacja trwa ${PICKUP_TEXT} od wysłania zgłoszenia, a przy rybach z przedsprzedaży od dnia, w którym są gotowe do odbioru. Jeśli potrzebujesz więcej czasu na odbiór, zadzwoń, na pewno się dogadamy.`,
   },
   {
     q: "Skąd pochodzą wasze koi?",
-    a: "Mamy koi z Japonii i z naszej własnej hodowli. Przy każdej ofercie podajemy hodowcę, odmianę, rozmiar i wiek ryb.",
+    a: "Mamy koi z Japonii i z naszej własnej hodowli. Przy każdej ofercie podajemy odmianę, rozmiar i cenę, a gdy je znamy, także hodowcę i wiek ryb.",
   },
   {
     q: "Ile kosztuje karp koi?",

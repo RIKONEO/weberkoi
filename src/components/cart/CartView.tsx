@@ -2,11 +2,13 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ART, formatPLN, offerPath, plural } from "@/lib/offers";
 import { MAX_UPLOAD_BYTES } from "@/lib/enquiry";
 import { CONTACT } from "@/lib/contact";
-import { PICKUP_RULE, PICKUP_TEXT, formatDay, pickupDeadline } from "@/lib/pickup";
+import { PICKUP_RULE, PICKUP_TEXT_GEN, formatDay, isPresale, readyDate } from "@/lib/pickup";
 import { type CartItem, useBlobUrl, useCart } from "./CartProvider";
+import { LastEnquiryLink } from "./RememberEnquiry";
 
 /** Zmniejsza stopklatkę mocniej, gdy cały koszyk nie mieści się w jednym wysłaniu. */
 async function recompress(b: Blob, maxSide: number, quality: number): Promise<Blob> {
@@ -56,6 +58,7 @@ function Item({ item, onRemove, onQty }: { item: CartItem; onRemove: () => void;
           {item.second && ` · ${item.second} na filmiku`}
         </span>
         {item.fishNo && <span className="small"><b>Ryba nr {item.fishNo}</b> z mapy pod filmikiem</span>}
+        {isPresale(item.readyFrom) && <span className="small">Przedsprzedaż: odbiór od {formatDay(readyDate(item.readyFrom))}</span>}
         <div className="cart-item__row">
           {!item.fishNo && (
             <label className="small cart-item__qty">
@@ -73,10 +76,11 @@ function Item({ item, onRemove, onQty }: { item: CartItem; onRemove: () => void;
 /** Strona koszyka: ryby ze stopklatkami i jeden formularz kontaktowy. Bez płatności online. */
 export function CartView() {
   const cart = useCart();
+  const router = useRouter();
   const [form, setForm] = useState({ name: "", phone: "", email: "", message: "", website: "" });
+  const [terms, setTerms] = useState(false);
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [error, setError] = useState("");
-  const [sentTo, setSentTo] = useState("");
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => setForm({ ...form, [k]: e.target.value });
 
   const total = cart.items.reduce((s, it) => s + (it.price ?? 0) * it.qty, 0);
@@ -89,6 +93,7 @@ export function CartView() {
     setError("");
     const body = new FormData();
     for (const [k, v] of Object.entries(form)) body.set(k, v);
+    if (terms) body.set("regulamin", "1");
     body.set("items", JSON.stringify(cart.items.map((it) => ({ offerId: it.offerId, qty: it.qty, second: it.second, fishNo: it.fishNo }))));
     const shots = await fitShots(cart.items);
     shots.forEach((b, i) => body.append(`shot-${i}`, b, `${cart.items[i].kind === "obraz" ? "obraz" : "ryba"}-${i + 1}.jpg`));
@@ -101,10 +106,12 @@ export function CartView() {
       return;
     }
     if (res.ok) {
-      setSentTo(formatDay(pickupDeadline()));
+      const data = (await res.json().catch(() => ({}))) as { url?: string };
       cart.clear();
       setState("sent");
-      window.scrollTo({ top: 0, behavior: "smooth" });
+      // Potwierdzenie ma własny adres: numer, ryby, suma, dane i termin odbioru, także po wyjściu ze strony.
+      if (data.url) router.push(data.url);
+      else window.scrollTo({ top: 0, behavior: "smooth" });
       return;
     }
     const data = await res.json().catch(() => ({}));
@@ -120,12 +127,8 @@ export function CartView() {
   if (state === "sent") {
     return (
       <div className="panel">
-        <p className="notice" role="status">
-          Dziękujemy, zgłoszenie dotarło i wszystko jest zarezerwowane. Zadzwonimy, potwierdzimy szczegóły i cenę, i umówimy odbiór osobisty w Zakrzewie.
-          <br />
-          <b>Odbierz zamówione rzeczy najpóźniej {sentTo}.</b> Po tym terminie wracają do sprzedaży.
-        </p>
-        <Link href="/katalog" className="btn">Wróć do katalogu</Link>
+        <p className="notice" role="status">Dziękujemy, zgłoszenie dotarło. Otwieram potwierdzenie…</p>
+        <LastEnquiryLink />
       </div>
     );
   }
@@ -136,6 +139,7 @@ export function CartView() {
     return (
       <div className="panel">
         <p>Koszyk jest pusty.</p>
+        <LastEnquiryLink />
         <p className="muted small">Otwórz ofertę i stuknij w wolną (zieloną) rybę na mapie pod filmikiem albo zrób stopklatkę i zaznacz na niej rybę. Możesz tak zebrać kilka ryb z różnych filmików.</p>
         <Link href="/katalog" className="btn btn--primary">Przejdź do katalogu</Link>
       </div>
@@ -156,11 +160,12 @@ export function CartView() {
           </span>
           {total > 0 && (
             <span>
-              orientacyjnie <b className="num">{formatPLN(total)}</b>
+              suma orientacyjna <b className="num">{formatPLN(total)}</b>
               {unpriced > 0 && <span className="muted small"> + pozycje z ceną do ustalenia</span>}
             </span>
           )}
         </div>
+        {total > 0 && <p className="muted small">Suma jest orientacyjna: ostateczną cenę potwierdzamy telefonicznie.</p>}
         <div className="row">
           <Link href="/katalog" className="btn">+ Wybierz kolejną rybę</Link>
           <Link href={ART.path} className="btn">+ Obrazy {ART.name}</Link>
@@ -171,8 +176,8 @@ export function CartView() {
         <h2 className="panel__title">Wyślij zgłoszenie</h2>
         <p className="muted small">Sprawdzimy, czy wszystko jest wolne, potwierdzimy cenę i umówimy odbiór osobisty.</p>
         <label className="field">
-          Imię
-          <input id="enq-name" required value={form.name} onChange={set("name")} autoComplete="given-name" />
+          Imię i nazwisko
+          <input id="enq-name" required value={form.name} onChange={set("name")} autoComplete="name" />
         </label>
         <div className="two">
           <label className="field">
@@ -184,7 +189,10 @@ export function CartView() {
             <input id="enq-email" type="email" value={form.email} onChange={set("email")} autoComplete="email" />
           </label>
         </div>
-        <p className="muted small">Zadzwonimy, żeby potwierdzić rezerwację i umówić odbiór. Na e-mail wyślemy potwierdzenie ze zdjęciami.</p>
+        <p className="muted small">
+          Zadzwonimy, żeby potwierdzić rezerwację i umówić odbiór. Po wysłaniu zobaczysz stronę z numerem zgłoszenia i podsumowaniem. Jeśli podasz
+          e-mail, wyślemy tam też potwierdzenie ze zdjęciami; bez e-maila potwierdzimy wszystko telefonicznie.
+        </p>
         <label className="field">
           Wiadomość (opcjonalnie)
           <textarea id="enq-message" rows={3} value={form.message} onChange={set("message")} placeholder="np. mogę przyjechać w sobotę" />
@@ -194,8 +202,27 @@ export function CartView() {
           <input tabIndex={-1} autoComplete="off" value={form.website} onChange={set("website")} />
         </label>
         {state === "error" && <p className="notice notice--error" role="alert">{error}</p>}
-        <p className="notice notice--warn small"><b>Odbiór w ciągu {PICKUP_TEXT}.</b> {PICKUP_RULE}</p>
+        <p className="notice notice--warn small">
+          {cart.items.every((it) => isPresale(it.readyFrom)) ? (
+            <>
+              <b>Przedsprzedaż.</b> Rezerwujesz już teraz, a ryby odbierasz osobiście w Zakrzewie w ciągu {PICKUP_TEXT_GEN} od dnia, w którym
+              będą gotowe (data przy rybie wyżej). Po tym terminie ryby wracają do sprzedaży.
+            </>
+          ) : (
+            <>
+              <b>Odbiór w ciągu {PICKUP_TEXT_GEN}.</b> {PICKUP_RULE}
+              {cart.items.some((it) => isPresale(it.readyFrom)) && ` Ryby z przedsprzedaży odbierasz w ciągu ${PICKUP_TEXT_GEN} od dnia, w którym będą gotowe (data przy rybie wyżej).`}
+            </>
+          )}
+        </p>
         <p className="muted small">Nie płacisz teraz. Zapłacisz gotówką przy odbiorze albo przelewem, gdy potwierdzimy zgłoszenie.</p>
+        <label className="consent">
+          <input id="enq-terms" type="checkbox" required checked={terms} onChange={(e) => setTerms(e.target.checked)} />
+          <span>
+            Akceptuję <Link href="/regulamin" target="_blank">regulamin</Link>. Zgłoszenie to niewiążąca rezerwacja; umowę zawieramy przy
+            odbiorze. Zobacz też <Link href="/zwroty-i-reklamacje" target="_blank">zwroty i reklamacje</Link>.
+          </span>
+        </label>
         <button type="submit" className="btn btn--primary" disabled={state === "sending"}>
           {state === "sending" ? "Wysyłanie…" : `Wyślij zgłoszenie (${cart.count} ${noun(cart.items, cart.count)})`}
         </button>

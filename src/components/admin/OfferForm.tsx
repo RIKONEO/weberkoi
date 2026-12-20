@@ -37,6 +37,10 @@ export function OfferForm({ offer, varieties }: { offer?: Offer; varieties: stri
         <label className="field">Hodowca<input id="breeder" name="breeder" defaultValue={offer?.breeder} placeholder="Hodowla Sakai, Japonia" /></label>
         <label className="field">Wiek<input id="age" name="age" defaultValue={offer?.age} placeholder="Tosai (2024)" /></label>
       </div>
+      <label className="field">Gotowe do odbioru od (przedsprzedaż, opcjonalnie)
+        <input id="readyFrom" name="readyFrom" type="date" defaultValue={offer?.readyFrom ?? ""} />
+        <span className="muted small">Np. ryby na wiosnę: wpisz dzień, od którego można je odebrać. Klienci rezerwują od razu, a 2 tygodnie na odbiór liczą się od tego dnia. Puste = ryby gotowe od razu. Hodowca i wiek pokazują się w sklepie tylko, gdy je wpiszesz.</span>
+      </label>
       <label className="field">Opis<textarea id="description" name="description" rows={3} defaultValue={offer?.description} /></label>
       <VideoField videoUrl={offer?.videoUrl} posterUrl={offer?.posterUrl} videoLength={offer?.videoLength} uploadEnabled={bunnyConfigured()} />
       <fieldset>
@@ -45,7 +49,7 @@ export function OfferForm({ offer, varieties }: { offer?: Offer; varieties: stri
           <label className="field">Numery sprzedanych ryb<input id="sold" name="sold" defaultValue={offer?.sold.join(", ")} placeholder="np. 3, 8, 14" /></label>
           <label className="field">Sprzedane z grupy (bez numeru)<input id="groupSold" name="groupSold" inputMode="numeric" defaultValue={offer?.groupSold ?? 0} /></label>
         </div>
-        <p className="muted small">Po sprzedaży ryby wpisz tu jej numer albo zwiększ liczbę sprzedanych z grupy. Gdy wszystkie są sprzedane, klienci nie mogą wysłać zgłoszenia.</p>
+        <p className="muted small">Po sprzedaży ryby wpisz tu jej numer albo zwiększ liczbę sprzedanych z grupy. Gdy wszystkie są sprzedane, klienci nie mogą wysłać zgłoszenia. Jeśli oferta ma mapę ryb, wpisuj tylko numery z mapy: sklep liczy wolne ryby z mapy, a „sprzedanych z grupy” na niej nie widać.</p>
       </fieldset>
       <label className="opt"><input type="checkbox" id="published" name="published" defaultChecked={offer?.published ?? true} /><span>Widoczna w sklepie</span></label>
       <label className="opt"><input type="checkbox" id="featured" name="featured" defaultChecked={offer?.featured ?? false} /><span>Wyróżniona<small>Pokazujemy ją na górze strony głównej i katalogu z etykietą „Polecamy”.</small></span></label>

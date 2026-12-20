@@ -1,7 +1,8 @@
 // Dane strukturalne schema.org: sklep jako lokalna firma i oferty jako produkty.
 import { CONTACT } from "./contact";
-import { type Offer, available, offerPath } from "./offers";
+import { type Offer, available, offerPath, thumbPath } from "./offers";
 import { SITE_NAME, SITE_URL } from "./site";
+import { isPresale } from "./pickup";
 
 const abs = (path: string) => new URL(path, SITE_URL).toString();
 
@@ -31,7 +32,9 @@ export function storeSchema() {
     currenciesAccepted: "PLN",
     paymentAccepted: "Gotówka, przelew bankowy",
     knowsAbout: ["karpie koi", "nishikigoi", "Kohaku", "Showa", "Taisho Sanke", "Ogon", "Chagoi", "obrazy z koi ze stali"],
-    sameAs: [CONTACT.facebook],
+    legalName: CONTACT.legalName,
+    taxID: CONTACT.nip,
+    ...(CONTACT.facebook ? { sameAs: [CONTACT.facebook] } : {}),
   };
 }
 
@@ -63,12 +66,12 @@ export function offerSchema(o: Offer) {
   const left = available(o);
   const art = o.kind === "obraz";
   const url = abs(offerPath(o));
-  const images = art ? o.photos : o.posterUrl ? [o.posterUrl] : [];
+  const images = art ? o.photos.map(abs) : [abs(thumbPath(o))];
   return {
     "@context": "https://schema.org",
     "@type": "Product",
     name: art || /koi/i.test(o.title) ? o.title : `Koi ${o.title}`,
-    description: o.description || (art ? `Obraz z koi ze stali cięty laserem.` : `Karp koi ${o.variety}, ${o.sizeCm[0]}–${o.sizeCm[1]} cm, ${o.age}.`),
+    description: o.description || (art ? `Obraz z koi ze stali cięty laserem.` : `Karp koi ${[o.variety, `${o.sizeCm[0]}–${o.sizeCm[1]} cm`, o.age].filter(Boolean).join(", ")}.`),
     category: art ? "Obrazy ze stali z motywem koi" : `Karpie koi / ${o.variety}`,
     url,
     ...(images.length ? { image: images } : {}),
@@ -80,7 +83,8 @@ export function offerSchema(o: Offer) {
             "@type": "Offer",
             price: o.price,
             priceCurrency: "PLN",
-            availability: left > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut",
+            availability: left <= 0 ? "https://schema.org/SoldOut" : isPresale(o.readyFrom) ? "https://schema.org/PreOrder" : "https://schema.org/InStock",
+            ...(isPresale(o.readyFrom) ? { availabilityStarts: o.readyFrom } : {}),
             inventoryLevel: { "@type": "QuantitativeValue", value: left },
             itemCondition: "https://schema.org/NewCondition",
             url,

@@ -6,6 +6,7 @@ import { FishMapEditor } from "@/components/admin/FishMapEditor";
 import { OfferForm } from "@/components/admin/OfferForm";
 import { Flash } from "@/components/admin/Flash";
 import { deleteOfferAction } from "../../../actions";
+import { plural } from "@/lib/offers";
 
 type Props = { params: Promise<{ id: string }>; searchParams: Promise<{ zapisano?: string; blad?: string; nowa?: string }> };
 
@@ -29,6 +30,13 @@ export default async function EditOfferPage({ params, searchParams }: Props) {
         </div>
       </div>
       <Flash saved={sp.zapisano} error={sp.blad} />
+      {map && offer.groupSold > 0 && (
+        <p className="notice notice--warn small" role="alert">
+          <b>Uwaga:</b> {offer.groupSold} {plural(offer.groupSold, "ryba jest oznaczona", "ryby są oznaczone", "ryb jest oznaczonych")} jako
+          „sprzedane z grupy (bez numeru)”, ale ta oferta ma mapę ryb, a sklep liczy wolne ryby tylko z mapy. Wpisz numery tych ryb w polu
+          „Numery sprzedanych ryb” (wtedy będą szare na mapie) i wyzeruj „Sprzedane z grupy”.
+        </p>
+      )}
       <OfferForm offer={offer} varieties={varieties} />
       <FishMapEditor offerId={offer.id} videoUrl={offer.videoUrl} initial={map} statuses={statuses} count={offer.count} sold={offer.sold} scrollIntoView={sp.nowa === "1"} />
       <form action={deleteOfferAction} className="row">

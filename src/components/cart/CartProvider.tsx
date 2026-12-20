@@ -22,6 +22,8 @@ export type CartItem = {
   shot: Blob;
   /** „obraz” = obraz z metalu z działu Koi Art (wtedy `shot` to jego zdjęcie); brak = ryba. */
   kind?: "obraz";
+  /** Przedsprzedaż: dzień, od którego rybę można odebrać (z oferty w chwili dodania). */
+  readyFrom?: string | null;
   addedAt: number;
 };
 

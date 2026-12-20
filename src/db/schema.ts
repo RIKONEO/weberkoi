@@ -20,6 +20,11 @@ export const offers = pgTable("offers", {
   title: text("title").notNull(),
   breeder: text("breeder").notNull().default(""),
   age: text("age").notNull().default(""),
+  /**
+   * Przedsprzedaż: od tego dnia ryby są gotowe do odbioru (np. wiosną po zimowaniu). Rezerwacja
+   * z wcześniejszego dnia trwa wtedy 2 tygodnie od tej daty, a nie od zgłoszenia. Puste = od razu.
+   */
+  readyFrom: date("ready_from", { mode: "string" }),
   sizeMin: integer("size_min").notNull(),
   sizeMax: integer("size_max").notNull(),
   count: integer("count").notNull(),
