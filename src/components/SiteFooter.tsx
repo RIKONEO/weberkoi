@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { CONTACT } from "@/lib/contact";
 import { GUIDE } from "@/lib/guide";
+import { CookieSettingsLink } from "@/components/CookieConsent";
 
 export function SiteFooter() {
   return (
@@ -22,6 +23,7 @@ export function SiteFooter() {
           <Link href="/regulamin">Regulamin</Link>
           <Link href="/zwroty-i-reklamacje">Zwroty i reklamacje</Link>
           <Link href="/polityka-prywatnosci">Polityka prywatności</Link>
+          <CookieSettingsLink />
           {CONTACT.facebook && (
             <a href={CONTACT.facebook} target="_blank" rel="noreferrer">
               Facebook

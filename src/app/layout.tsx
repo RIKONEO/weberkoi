@@ -8,6 +8,8 @@ import { OPEN_GRAPH_BASE, SITE_URL } from "@/lib/site";
 import { JsonLd } from "@/components/JsonLd";
 import { storeSchema, websiteSchema } from "@/lib/schema-org";
 import { VisitorAnalytics } from "@/components/VisitorAnalytics";
+import { GoogleTags } from "@/components/GoogleTags";
+import { CookieConsent } from "@/components/CookieConsent";
 
 export const metadata: Metadata = {
   title: { default: "Karpie koi na sprzedaż: sklep z rybami koi · WEBER Nishikigoi", template: "%s · WEBER Nishikigoi" },
@@ -34,6 +36,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SiteFooter />
         </CartProvider>
         <VisitorAnalytics />
+        <GoogleTags />
+        <CookieConsent />
       </body>
     </html>
   );

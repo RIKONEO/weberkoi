@@ -74,18 +74,34 @@ export default function PrivacyPage() {
         bezpieczeństwo strony).
       </p>
 
-      <h2>Pliki cookies, koszyk i statystyki</h2>
+      <h2 id="cookies">Pliki cookies, koszyk i statystyki</h2>
       <p>
-        Strona nie używa cookies reklamowych ani śledzących. Zapisujemy w przeglądarce tylko to, co jest potrzebne do jej działania:
+        Strona nie używa cookies reklamowych. Bez Twojej zgody zapisujemy w przeglądarce tylko to, co jest potrzebne do jej działania:
       </p>
       <ul>
         <li>koszyk ze stopklatkami wybranych ryb (pamięć przeglądarki IndexedDB, nie wysyłamy go nigdzie, dopóki nie wyślesz zgłoszenia),</li>
         <li>numer i adres strony potwierdzenia Twojego ostatniego zgłoszenia (localStorage), żeby z koszyka dało się do niego wrócić,</li>
+        <li>Twój wybór w banerze cookies (localStorage), żeby nie pytać przy każdym wejściu,</li>
         <li>cookie hasła, gdy strona jest jeszcze zamknięta dla odwiedzających, i cookie logowania sprzedawcy do panelu.</li>
       </ul>
       <p>
         Liczymy odwiedziny narzędziem Vercel Web Analytics, które nie używa cookies i nie zapisuje danych na Twoim urządzeniu: widzimy tylko
         zbiorcze liczby, np. ile osób otworzyło stronę, bez danych, po których można rozpoznać konkretną osobę.
+      </p>
+      <h3>Google Analytics (tylko za Twoją zgodą)</h3>
+      <p>
+        Jeśli w banerze klikniesz „Akceptuję”, wczytujemy Google Analytics 4 i Google Tag Manager firmy Google Ireland Ltd. (Gordon House,
+        Barrow Street, Dublin 4, Irlandia). Google zapisuje wtedy cookies statystyczne (np. _ga, _ga_*, ważne do 2 lat) i zbiera informacje
+        o wizycie: odwiedzone strony, czas, przybliżoną lokalizację z adresu IP (Google nie zapisuje pełnego adresu IP), rodzaj urządzenia
+        i przeglądarki oraz to, skąd trafiłeś na stronę. Dostajemy z tego zbiorcze raporty, które pomagają nam ulepszać sklep. Podstawą jest
+        Twoja zgoda (art. 6 ust. 1 lit. a RODO oraz art. 399 Prawa komunikacji elektronicznej). Funkcje reklamowe Google są wyłączone.
+        Dane mogą trafiać do Google LLC w USA, która jest objęta programem EU-US Data Privacy Framework. Szczegóły:{" "}
+        <a href="https://policies.google.com/privacy?hl=pl" target="_blank" rel="noreferrer">polityka prywatności Google</a>.
+      </p>
+      <p>
+        Zgoda jest dobrowolna i bez niej strona działa tak samo. Możesz ją w każdej chwili cofnąć linkiem „Ustawienia cookies” na dole
+        strony (wtedy przestajemy wysyłać dane do Google) i usunąć zapisane już cookies w ustawieniach przeglądarki. Wizyt w panelu
+        sprzedawcy nie liczymy.
       </p>
       <p>
         Przeglądarka pobiera filmiki z serwera Bunny.net, który jak każdy serwer widzi adres IP urządzenia. Mapa Google na stronie Kontakt
