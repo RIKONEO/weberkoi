@@ -82,6 +82,10 @@ function fishList(items: NotifyItem[], cids: string[][]) {
     .join("");
 }
 
+/** Domyślny odbiorca powiadomień o zgłoszeniach (gdy brak ENQUIRY_EMAIL_TO).
+ *  Celowo osobno od CONTACT.email, żeby zmiana maila na stronie nie przenosiła powiadomień. */
+const DEFAULT_ENQUIRY_TO = "marcinweber66@gmail.com";
+
 /** Powiadomienie do sklepu o nowym zgłoszeniu. */
 export async function notifyNewEnquiry(e: Contact, items: NotifyItem[]) {
   const ids = items.map((i) => i.id);
@@ -89,7 +93,7 @@ export async function notifyNewEnquiry(e: Contact, items: NotifyItem[]) {
     console.warn("zgłoszenie: brak RESEND_API_KEY, e-mail do sklepu nie wysłany", { ids });
     return;
   }
-  const to = (process.env.ENQUIRY_EMAIL_TO || CONTACT.email).split(",").map((s) => s.trim()).filter(Boolean);
+  const to = (process.env.ENQUIRY_EMAIL_TO || DEFAULT_ENQUIRY_TO).split(",").map((s) => s.trim()).filter(Boolean);
   const panel = abs(`/admin/zapytania#z${ids[0]}`);
   const { fish, total, totalText, title, ryb, anyFish } = summary(items);
   const { attachments, cids } = inlineShots(items);
