@@ -11,7 +11,7 @@ export const CONTACT = {
   owner: "Weberkoi, NIP 7671460784",
   phone: "887 398 896",
   phoneHref: "tel:+48887398896",
-  email: "marcinweber66@gmail.com",
+  email: "weberkoi26@gmail.com",
   street: "ul. Za torami 1",
   city: "77-424 Zakrzewo",
   /** Odbiór i wizyty: bez stałych godzin, termin umawiamy telefonicznie. */
